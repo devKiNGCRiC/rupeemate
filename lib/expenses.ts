@@ -280,13 +280,31 @@ export function restoreExpenseAt(list: Expense[], expense: Expense, index: numbe
    PARSING (data read back from localStorage or an imported file)
    --------------------------------------------- */
 
-function optionalString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() ? value : undefined
+/**
+ * Length limits for text read back from storage or a backup file. They match
+ * the form's maxLength, so a hand-edited backup cannot store megabytes of text
+ * that slow every page down. Over-long text is cut, not rejected.
+ */
+export const TEXT_LIMITS = {
+  id: 100,
+  description: 120,
+  location: 80,
+  notes: 500,
+  short: 40, // category, sub-category, payment method, time, frequency
+  listItem: 120,
+  listItems: 20,
+} as const
+
+function optionalString(value: unknown, max: number = TEXT_LIMITS.short): string | undefined {
+  return typeof value === "string" && value.trim() ? value.slice(0, max) : undefined
 }
 
 function optionalStringArray(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined
-  const items = value.filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+  const items = value
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .slice(0, TEXT_LIMITS.listItems)
+    .map((v) => v.slice(0, TEXT_LIMITS.listItem))
   return items.length ? items : undefined
 }
 
@@ -294,7 +312,7 @@ function optionalStringArray(value: unknown): string[] | undefined {
 export function parseExpense(value: unknown): Expense | null {
   if (typeof value !== "object" || value === null) return null
   const v = value as Record<string, unknown>
-  if (typeof v.id !== "string" || !v.id) return null
+  if (typeof v.id !== "string" || !v.id || v.id.length > TEXT_LIMITS.id) return null
   if (typeof v.amount !== "number" || !Number.isFinite(v.amount) || v.amount <= 0 || v.amount > MAX_AMOUNT) return null
   if (!isValidDateKey(v.date)) return null
   if (typeof v.description !== "string" || !v.description.trim()) return null
@@ -306,13 +324,13 @@ export function parseExpense(value: unknown): Expense | null {
     subCategory: optionalString(v.subCategory),
     date: v.date,
     time: optionalString(v.time),
-    description: v.description,
+    description: v.description.slice(0, TEXT_LIMITS.description),
     paymentMethod: optionalString(v.paymentMethod),
     tags: optionalStringArray(v.tags),
-    notes: optionalString(v.notes),
+    notes: optionalString(v.notes, TEXT_LIMITS.notes),
     isRecurring: v.isRecurring === true ? true : undefined,
     recurringFrequency: optionalString(v.recurringFrequency),
-    location: optionalString(v.location),
+    location: optionalString(v.location, TEXT_LIMITS.location),
     splitWith: optionalStringArray(v.splitWith),
   }
 }

@@ -15,6 +15,7 @@ import {
   parseExpenses,
   restoreExpenseAt,
   shiftMonth,
+  TEXT_LIMITS,
   toDateKey,
   type Expense,
 } from "@/lib/expenses"
@@ -143,6 +144,33 @@ describe("parsing saved data", () => {
     const budget = parseBudget(JSON.stringify({ monthly: 5000, categories: { Food: 1000, Bogus: 5, Bills: -3 } }))
     expect(budget).toEqual({ monthly: 5000, categories: { Food: 1000 } })
     expect(parseBudget("garbage")).toEqual({ monthly: 0, categories: {} })
+  })
+
+  it("cuts over-long text from a tampered backup", () => {
+    const huge = "x".repeat(1_000_000)
+    const e = parseExpense({
+      ...make(),
+      description: huge,
+      notes: huge,
+      location: huge,
+      paymentMethod: huge,
+      tags: Array.from({ length: 1000 }, () => huge),
+    })
+    expect(e?.description).toHaveLength(TEXT_LIMITS.description)
+    expect(e?.notes).toHaveLength(TEXT_LIMITS.notes)
+    expect(e?.location).toHaveLength(TEXT_LIMITS.location)
+    expect(e?.paymentMethod).toHaveLength(TEXT_LIMITS.short)
+    expect(e?.tags).toHaveLength(TEXT_LIMITS.listItems)
+    expect(e?.tags?.[0]).toHaveLength(TEXT_LIMITS.listItem)
+  })
+
+  it("rejects an over-long id", () => {
+    expect(parseExpense(make({ id: "i".repeat(TEXT_LIMITS.id + 1) }))).toBeNull()
+  })
+
+  it("keeps text that fits the form's limits unchanged", () => {
+    const description = "d".repeat(TEXT_LIMITS.description)
+    expect(parseExpense(make({ description }))?.description).toBe(description)
   })
 })
 
