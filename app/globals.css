@@ -154,6 +154,24 @@ select {
   letter-spacing: 0.08em;
 }
 
+/* Money and counts: Rajdhani with fixed-width digits, so amounts line up in
+   lists and 1 / 7 never look alike (Bungee is kept for the logo and titles). */
+.num {
+  font-family: var(--font-rajdhani), sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Visible keyboard focus on everything clickable (mouse clicks stay clean). */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #33f7ff;
+  outline-offset: 2px;
+}
+
 /* ============================================
    🌟 NEON GLOW TEXT EFFECTS (Readable & Subtle)
    ============================================ */
@@ -473,30 +491,6 @@ select {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.holo-card:hover {
-  border-color: rgba(0, 245, 255, 0.4);
-  box-shadow: 0 0 15px rgba(0, 245, 255, 0.15);
-}
-
-/* ============================================
-   🧊 INTERACTIVE TILT UTILITIES
-   ============================================ */
-.tilt-wrapper {
-  perspective: 1400px;
-}
-
-.tilt-card {
-  transform-style: preserve-3d;
-}
-
-.tilt-card::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  pointer-events: none;
-}
 
 /* ============================================
    🌌 AURORA BACKDROP ELEMENTS

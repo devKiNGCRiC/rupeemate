@@ -7,7 +7,7 @@
 
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import {
   Plus, Pencil, AlertCircle, IndianRupee, CreditCard, Wallet as WalletIcon,
   Smartphone, Building, Tag, FileText, Repeat, MapPin, Calendar,
@@ -19,6 +19,7 @@ import {
   PAYMENT_METHODS,
   RECURRING_OPTIONS,
   isValidDateKey,
+  toDateKey,
   type Expense,
   type ExpenseData,
 } from "@/lib/expenses"
@@ -47,6 +48,16 @@ const PAYMENT_ICONS = {
 
 const splitList = (value: string) => value.split(",").map((t) => t.trim()).filter(Boolean)
 
+/**
+ * Today's date in the user's time zone. The page is pre-rendered at build
+ * time, so the server snapshot is empty and the browser fills in the real
+ * date right after hydration (no build-date baked into the HTML).
+ */
+const noSubscribe = () => () => {}
+function useToday(): string {
+  return useSyncExternalStore(noSubscribe, () => toDateKey(new Date()), () => "")
+}
+
 export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, editing = null, onCancelEdit }: ExpenseFormProps) {
   const uid = useId()
   const id = (name: string) => `${uid}-${name}`
@@ -64,7 +75,10 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
   const [amount, setAmount] = useState(editing ? String(editing.amount) : "")
   const [category, setCategory] = useState(editing?.category ?? "Food")
   const [subCategory, setSubCategory] = useState(editing?.subCategory ?? "")
-  const [date, setDate] = useState(editing?.date ?? "")
+  // null = "today" (most expenses are logged on the day they happen)
+  const [pickedDate, setDate] = useState<string | null>(editing?.date ?? null)
+  const today = useToday()
+  const date = pickedDate ?? today
   const [time, setTime] = useState(editing?.time ?? "")
   const [description, setDescription] = useState(editing?.description ?? "")
 
@@ -130,7 +144,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
 
     // Reset form (an edit unmounts this form afterwards, so this only matters when adding)
     setAmount("")
-    setDate("")
+    setDate(null)
     setTime("")
     setDescription("")
     setSubCategory("")
@@ -149,15 +163,15 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
       <div className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-cyan-400/20 to-pink-400/20 flex items-center justify-center">
-              {editing ? <Pencil className="w-5 h-5 neon-text-pink" /> : <Plus className="w-5 h-5 neon-text-cyan" />}
+            <div className="w-10 h-10 rounded-xl bg-cyan-400/15 flex items-center justify-center">
+              {editing ? <Pencil className="w-5 h-5 text-cyan-300" aria-hidden="true" /> : <Plus className="w-5 h-5 text-cyan-300" aria-hidden="true" />}
             </div>
             <div>
-              <h2 className="text-xl font-orbitron font-bold neon-text-cyan tracking-wider">
-                {editing ? "EDIT EXPENSE" : "ADD EXPENSE"}
+              <h2 className="text-xl font-orbitron font-bold neon-text-cyan">
+                {editing ? "Edit expense" : "Add expense"}
               </h2>
-              <p className="text-[10px] font-rajdhani text-cyan-100/50 uppercase tracking-wider">
-                {editing ? "Changing a saved expense" : mode === "basic" ? "Quick Entry" : "Detailed Tracking"}
+              <p className="text-sm font-rajdhani text-cyan-100/65">
+                {editing ? "Changing a saved expense" : mode === "basic" ? "Just the essentials" : "Every detail"}
               </p>
             </div>
           </div>
@@ -169,39 +183,39 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
               type="button"
               aria-pressed={mode === "basic"}
               onClick={() => onModeChange("basic")}
-              className={`px-4 py-2 rounded-lg font-orbitron text-xs tracking-wider transition-all duration-300 cursor-pointer ${
+              className={`px-4 min-h-10 rounded-lg font-rajdhani font-semibold text-sm transition-colors cursor-pointer ${
                 mode === "basic"
-                  ? "bg-cyan-400/20 neon-text-cyan border border-cyan-400/40"
-                  : "text-cyan-100/50 hover:text-cyan-100/80"
+                  ? "bg-cyan-400/20 text-cyan-100 border border-cyan-400/50"
+                  : "border border-transparent text-cyan-100/70 hover:text-cyan-100"
               }`}
             >
-              BASIC
+              Basic
             </button>
             <button
               type="button"
               aria-pressed={mode === "advanced"}
               onClick={() => onModeChange("advanced")}
-              className={`px-4 py-2 rounded-lg font-orbitron text-xs tracking-wider transition-all duration-300 flex items-center gap-1.5 cursor-pointer ${
+              className={`px-4 min-h-10 rounded-lg font-rajdhani font-semibold text-sm transition-colors flex items-center gap-1.5 cursor-pointer ${
                 mode === "advanced"
-                  ? "bg-pink-400/20 neon-text-pink border border-pink-400/40"
-                  : "text-cyan-100/50 hover:text-cyan-100/80"
+                  ? "bg-cyan-400/20 text-cyan-100 border border-cyan-400/50"
+                  : "border border-transparent text-cyan-100/70 hover:text-cyan-100"
               }`}
             >
-              <Sparkles className="w-3 h-3" />
-              ADVANCED
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Advanced
             </button>
           </div>
           )}
         </div>
 
-        <div className="w-full h-px bg-linear-to-r from-cyan-400/30 via-pink-400/30 to-transparent"></div>
+        <div className="w-full h-px bg-linear-to-r from-cyan-400/30 to-transparent"></div>
       </div>
 
       {/* Error */}
       {error && (
-        <div id={id("error")} role="alert" className="mb-5 p-3 rounded-xl bg-pink-500/10 border border-pink-400/30 flex items-center gap-3">
-          <AlertCircle className="w-4 h-4 neon-text-pink shrink-0" />
-          <p className="font-rajdhani text-pink-200 text-sm">{error}</p>
+        <div id={id("error")} role="alert" className="mb-5 p-3 rounded-xl bg-rose-500/10 border border-rose-400/40 flex items-center gap-3">
+          <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" aria-hidden="true" />
+          <p className="font-rajdhani text-rose-100 text-sm">{error}</p>
         </div>
       )}
 
@@ -222,13 +236,12 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Amount */}
           <div>
-            <label htmlFor={id("amount")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-cyan">
-              <span className="w-1 h-1 rounded-full bg-cyan-400"></span>
-              Amount (₹) <span className="text-pink-400" aria-hidden="true">*</span>
+            <label htmlFor={id("amount")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
+              Amount (₹) <span className="text-cyan-300" aria-hidden="true">*</span>
             </label>
             <div className="relative group">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-green-400/10 flex items-center justify-center">
-                <IndianRupee className="w-3.5 h-3.5 neon-text-green" />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-cyan-400/10 flex items-center justify-center">
+                <IndianRupee className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
               </div>
               <input
                 id={id("amount")}
@@ -248,20 +261,19 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                   }
                 }}
                 placeholder="1000"
-                className="w-full pl-12 pr-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+                className="w-full pl-12 pr-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
               />
             </div>
           </div>
 
           {/* Date */}
           <div>
-            <label htmlFor={id("date")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-purple">
-              <span className="w-1 h-1 rounded-full bg-purple-400"></span>
-              Date <span className="text-pink-400" aria-hidden="true">*</span>
+            <label htmlFor={id("date")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
+              Date <span className="text-cyan-300" aria-hidden="true">*</span>
             </label>
             <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-purple-400/10 flex items-center justify-center">
-                <Calendar className="w-3.5 h-3.5 neon-text-purple" />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-cyan-400/10 flex items-center justify-center">
+                <Calendar className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
               </div>
               <input
                 id={id("date")}
@@ -271,7 +283,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 aria-invalid={error && !date ? true : undefined}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-purple-400/20 text-white font-rajdhani focus:outline-none focus:border-purple-400/50 focus:ring-2 focus:ring-purple-400/20 transition-all duration-300"
+                className="w-full pl-12 pr-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
               />
             </div>
           </div>
@@ -281,7 +293,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
         {mode === "advanced" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor={id("time")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-yellow">
+              <label htmlFor={id("time")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <Clock className="w-3 h-3" />
                 Time
               </label>
@@ -290,11 +302,11 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-yellow-400/20 text-white font-rajdhani focus:outline-none focus:border-yellow-400/50 transition-all duration-300"
+                className="w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
               />
             </div>
             <div>
-              <label htmlFor={id("location")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-yellow">
+              <label htmlFor={id("location")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <MapPin className="w-3 h-3" />
                 Location
               </label>
@@ -305,7 +317,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g., Mall, Office, Home"
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-yellow-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-yellow-400/50 transition-all duration-300"
+                className="w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
               />
             </div>
           </div>
@@ -313,11 +325,10 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
 
         {/* Category */}
         <fieldset>
-          <legend className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-pink">
-            <span className="w-1 h-1 rounded-full bg-pink-400"></span>
-            Category <span className="text-pink-400" aria-hidden="true">*</span>
+          <legend className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
+            Category <span className="text-cyan-300" aria-hidden="true">*</span>
           </legend>
-          <div className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2 sm:gap-3">
+          <div className="grid grid-cols-3 xs:grid-cols-4 gap-2 sm:gap-3">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.name}
@@ -328,18 +339,18 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                   setSubCategory("")
                 }}
                 className={`
-                  min-h-14 p-2.5 rounded-xl font-rajdhani font-medium text-[10px] sm:text-xs
+                  min-h-16 p-2.5 rounded-xl font-rajdhani font-semibold text-sm
                   transition-all duration-300 flex flex-col items-center justify-center gap-1 group cursor-pointer
                   ${category === cat.name
-                    ? 'bg-pink-400/15 border border-pink-400/50 neon-text-pink shadow-lg shadow-pink-400/20'
-                    : 'bg-black/20 border border-cyan-400/10 text-cyan-100/70 hover:border-pink-400/30 hover:bg-pink-400/5'
+                    ? 'bg-cyan-400/15 border border-cyan-400/70 text-cyan-100'
+                    : 'bg-black/20 border border-cyan-400/10 text-cyan-100/75 hover:border-cyan-400/30'
                   }
                 `}
               >
-                <span aria-hidden="true" className={`text-lg transition-transform duration-300 ${category === cat.name ? 'scale-110' : 'group-hover:scale-110'}`}>
+                <span aria-hidden="true" className="text-xl">
                   {cat.icon}
                 </span>
-                <span className="truncate w-full text-center">{cat.name}</span>
+                <span className="w-full text-center leading-tight">{cat.name}</span>
               </button>
             ))}
           </div>
@@ -348,7 +359,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
         {/* Sub-category (Advanced Only) */}
         {mode === "advanced" && currentCategory && (
           <fieldset>
-            <legend className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider text-cyan-100/60">
+            <legend className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
               <ChevronDown className="w-3 h-3" />
               Sub-category
             </legend>
@@ -360,11 +371,11 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                   aria-pressed={subCategory === sub}
                   onClick={() => setSubCategory(subCategory === sub ? "" : sub)}
                   className={`
-                    px-3 py-1.5 rounded-lg font-rajdhani text-xs
-                    transition-all duration-300 cursor-pointer
+                    px-3 py-2 min-h-9 rounded-lg font-rajdhani text-sm
+                    transition-colors cursor-pointer
                     ${subCategory === sub
-                      ? 'bg-cyan-400/15 border border-cyan-400/50 neon-text-cyan'
-                      : 'bg-black/20 border border-cyan-400/10 text-cyan-100/60 hover:border-cyan-400/30'
+                      ? 'bg-cyan-400/15 border border-cyan-400/70 text-cyan-100'
+                      : 'bg-black/20 border border-cyan-400/10 text-cyan-100/75 hover:border-cyan-400/30'
                     }
                   `}
                 >
@@ -377,9 +388,8 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
 
         {/* Description */}
         <div>
-          <label htmlFor={id("description")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-cyan">
-            <span className="w-1 h-1 rounded-full bg-cyan-400"></span>
-            Description <span className="text-pink-400" aria-hidden="true">*</span>
+          <label htmlFor={id("description")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
+            Description <span className="text-cyan-300" aria-hidden="true">*</span>
           </label>
           <input
             id={id("description")}
@@ -391,7 +401,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g., Lunch at restaurant"
-            className="w-full px-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+            className="w-full px-4 py-3.5 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
           />
         </div>
 
@@ -403,9 +413,9 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
           <>
             {/* Payment Method */}
             <fieldset>
-              <legend className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-yellow">
+              <legend className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <CreditCard className="w-3 h-3" />
-                Payment Method
+                Payment method
               </legend>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {PAYMENT_METHODS.map((method) => {
@@ -417,11 +427,11 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                       aria-pressed={paymentMethod === method}
                       onClick={() => setPaymentMethod(paymentMethod === method ? "" : method)}
                       className={`
-                        p-2.5 rounded-xl font-rajdhani font-medium text-xs
+                        p-2.5 min-h-11 rounded-xl font-rajdhani font-semibold text-sm
                         transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer
                         ${paymentMethod === method
-                          ? 'bg-yellow-400/15 border border-yellow-400/50 neon-text-yellow'
-                          : 'bg-black/20 border border-cyan-400/10 text-cyan-100/70 hover:border-yellow-400/30'
+                          ? 'bg-cyan-400/15 border border-cyan-400/70 text-cyan-100'
+                          : 'bg-black/20 border border-cyan-400/10 text-cyan-100/75 hover:border-cyan-400/30'
                         }
                       `}
                     >
@@ -435,7 +445,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
 
             {/* Tags */}
             <div>
-              <label htmlFor={id("tags")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-purple">
+              <label htmlFor={id("tags")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <Tag className="w-3 h-3" />
                 Tags (comma separated)
               </label>
@@ -446,13 +456,13 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="e.g., work, lunch, team"
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-purple-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-purple-400/50 transition-all duration-300"
+                className="w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
               />
             </div>
 
             {/* Shared With */}
             <div>
-              <label htmlFor={id("split")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-pink">
+              <label htmlFor={id("split")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <Users className="w-3 h-3" />
                 Shared with (comma separated)
               </label>
@@ -463,18 +473,18 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 value={splitWith}
                 onChange={(e) => setSplitWith(e.target.value)}
                 placeholder="e.g., John, Sarah, Mike"
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-pink-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-pink-400/50 transition-all duration-300"
+                className="w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
               />
-              <p className="mt-1 text-[10px] font-rajdhani text-cyan-100/40">
+              <p className="mt-1 text-sm font-rajdhani text-cyan-100/65">
                 A note of who shared this expense. Amounts are not divided automatically.
               </p>
             </div>
 
             {/* Notes */}
             <div>
-              <label htmlFor={id("notes")} className="flex items-center gap-2 mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-cyan">
+              <label htmlFor={id("notes")} className="flex items-center gap-2 mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 <FileText className="w-3 h-3" />
-                Additional Notes
+                Notes
               </label>
               <textarea
                 id={id("notes")}
@@ -483,22 +493,22 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add any extra details..."
                 rows={2}
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-cyan-400/50 transition-all duration-300 resize-none"
+                className="w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 transition-all duration-300 resize-none"
               />
             </div>
 
             {/* Recurring Toggle */}
-            <div className="p-4 rounded-xl bg-black/30 border border-yellow-400/20">
+            <div className="p-4 rounded-xl bg-black/30 border border-cyan-400/15">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-yellow-400/10 flex items-center justify-center">
-                    <Repeat className="w-4 h-4 neon-text-yellow" />
+                  <div className="w-8 h-8 rounded-lg bg-cyan-400/10 flex items-center justify-center">
+                    <Repeat className="w-4 h-4 text-cyan-300" aria-hidden="true" />
                   </div>
                   <div>
-                    <p className="font-orbitron text-xs uppercase tracking-wider neon-text-yellow">
-                      Recurring Expense
+                    <p className="font-rajdhani font-semibold text-sm text-cyan-100">
+                      Recurring expense
                     </p>
-                    <p className="font-rajdhani text-[10px] text-cyan-100/50">
+                    <p className="font-rajdhani text-sm text-cyan-100/65">
                       Mark this as a repeating payment (label only, it is not added again automatically)
                     </p>
                   </div>
@@ -511,12 +521,12 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                     className="sr-only peer"
                     aria-label="Recurring expense"
                   />
-                  <div className="w-11 h-6 bg-black/60 rounded-full peer peer-focus-visible:ring-2 peer-focus-visible:ring-yellow-400/60 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-cyan-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-400/30 peer-checked:after:bg-yellow-400"></div>
+                  <div className="w-11 h-6 bg-black/60 rounded-full peer peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400/60 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-cyan-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-400/30 peer-checked:after:bg-cyan-300"></div>
                 </label>
               </div>
 
               {isRecurring && (
-                <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-yellow-400/10" role="group" aria-label="Recurring frequency">
+                <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-cyan-400/10" role="group" aria-label="Recurring frequency">
                   {RECURRING_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -524,11 +534,11 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                       aria-pressed={recurringFrequency === option.value}
                       onClick={() => setRecurringFrequency(option.value)}
                       className={`
-                        px-3 py-1.5 rounded-lg font-rajdhani text-xs
-                        transition-all duration-300 cursor-pointer
+                        px-3 py-2 min-h-9 rounded-lg font-rajdhani text-sm
+                        transition-colors cursor-pointer
                         ${recurringFrequency === option.value
-                          ? 'bg-yellow-400/15 border border-yellow-400/50 neon-text-yellow'
-                          : 'bg-black/20 border border-yellow-400/10 text-cyan-100/60 hover:border-yellow-400/30'
+                          ? 'bg-cyan-400/15 border border-cyan-400/70 text-cyan-100'
+                          : 'bg-black/20 border border-cyan-400/10 text-cyan-100/75 hover:border-cyan-400/30'
                         }
                       `}
                     >
@@ -547,25 +557,25 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
             <button
               type="button"
               onClick={onCancelEdit}
-              className="sm:w-40 py-4 min-h-13 rounded-xl font-orbitron text-sm tracking-wider flex items-center justify-center gap-2 bg-black/40 border border-cyan-400/20 hover:border-cyan-400/40 text-cyan-100/70 hover:text-cyan-100 transition-all duration-300 cursor-pointer"
+              className="sm:w-40 min-h-13 rounded-xl font-rajdhani font-bold text-base flex items-center justify-center gap-2 bg-black/40 border border-cyan-400/25 hover:border-cyan-400/50 text-cyan-100 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
-              CANCEL
+              Cancel
             </button>
           )}
           <button
             type="submit"
-            className="flex-1 py-4 min-h-13 rounded-xl font-orbitron text-sm tracking-wider flex items-center justify-center gap-2 bg-linear-to-r from-cyan-500/20 to-pink-500/20 border border-cyan-400/40 hover:border-cyan-400/70 hover:shadow-lg hover:shadow-cyan-400/20 text-cyan-100 hover:text-white transition-all duration-300 group cursor-pointer active:scale-[0.98]"
+            className="flex-1 min-h-13 rounded-xl font-rajdhani font-bold text-lg flex items-center justify-center gap-2 bg-cyan-400 text-black hover:bg-cyan-300 shadow-[0_0_24px_rgba(0,245,255,0.35)] transition-colors cursor-pointer"
           >
             {editing ? (
               <>
-                <Save className="w-4 h-4" />
-                SAVE CHANGES
+                <Save className="w-5 h-5" aria-hidden="true" />
+                Save changes
               </>
             ) : (
               <>
-                <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
-                ADD EXPENSE
+                <Plus className="w-5 h-5" aria-hidden="true" />
+                Add expense
               </>
             )}
           </button>
@@ -573,8 +583,9 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
 
         {/* Mode hint */}
         {mode === "basic" && (
-          <p className="text-center text-[10px] font-rajdhani text-cyan-100/40">
-            Switch to <button type="button" onClick={() => onModeChange("advanced")} className="neon-text-pink hover:underline cursor-pointer">Advanced mode</button> for more tracking options
+          <p className="text-center text-sm font-rajdhani text-cyan-100/65">
+            Need payment method, tags or notes?{" "}
+            <button type="button" onClick={() => onModeChange("advanced")} className="text-cyan-300 underline underline-offset-2 cursor-pointer">Switch to Advanced</button>
           </p>
         )}
       </form>

@@ -16,12 +16,12 @@ import {
   Settings,
   X,
   TrendingUp,
-  Receipt,
   Home,
   HardDrive,
 } from "lucide-react"
 import { useAppData } from "@/components/AppDataProvider"
-import { budgetUsage, dashboardStats, formatINR } from "@/lib/expenses"
+import { budgetStatus, budgetUsage, dashboardStats, formatINR } from "@/lib/expenses"
+import { STATUS_STYLES } from "@/components/ui/status"
 
 interface SidebarProps {
   isOpen: boolean
@@ -30,7 +30,6 @@ interface SidebarProps {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname()
-  const isHomePage = pathname === "/"
   const { ready, expenses, budget } = useAppData()
 
   // Close the mobile drawer with Escape
@@ -44,27 +43,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   }, [isOpen, onClose])
 
   const menuItems = [
-    ...(!isHomePage ? [{ icon: Home, label: "Home", href: "/", color: "cyan", soon: false }] : []),
-    { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", color: "cyan", soon: false },
-    { icon: Wallet, label: "Expenses", href: "/expenses", color: "pink", soon: false },
-    { icon: PieChart, label: "Analytics", href: "/analytics", color: "purple", soon: false },
-    { icon: Tag, label: "Categories", href: "/categories", color: "yellow", soon: false },
-    { icon: TrendingUp, label: "Budget", href: "/budget", color: "green", soon: false },
-    { icon: Receipt, label: "Receipts", href: "/receipts", color: "cyan", soon: true },
-    { icon: Settings, label: "Settings", href: "/settings", color: "purple", soon: false },
+    { icon: Home, label: "Home", href: "/" },
+    { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
+    { icon: Wallet, label: "Expenses", href: "/expenses" },
+    { icon: PieChart, label: "Analytics", href: "/analytics" },
+    { icon: Tag, label: "Categories", href: "/categories" },
+    { icon: TrendingUp, label: "Budget", href: "/budget" },
+    { icon: Settings, label: "Settings", href: "/settings" },
   ]
-
-  const colorMap: Record<string, { border: string; bg: string; text: string; glow: string }> = {
-    cyan: { border: "border-cyan-400/60", bg: "bg-cyan-400/10", text: "neon-text-cyan", glow: "shadow-[0_0_12px_rgba(0,245,255,0.4)]" },
-    pink: { border: "border-pink-400/60", bg: "bg-pink-400/10", text: "neon-text-pink", glow: "shadow-[0_0_12px_rgba(255,0,110,0.4)]" },
-    purple: { border: "border-purple-400/60", bg: "bg-purple-400/10", text: "neon-text-purple", glow: "shadow-[0_0_12px_rgba(139,0,255,0.4)]" },
-    yellow: { border: "border-yellow-400/60", bg: "bg-yellow-400/10", text: "neon-text-yellow", glow: "shadow-[0_0_12px_rgba(255,234,0,0.4)]" },
-    green: { border: "border-green-400/60", bg: "bg-green-400/10", text: "text-green-400", glow: "shadow-[0_0_12px_rgba(57,255,20,0.4)]" },
-  }
 
   const spent = ready ? dashboardStats(expenses).thisMonth : 0
   const usage = budgetUsage(spent, budget.monthly)
   const percent = usage === null ? 0 : Math.min(100, Math.round(usage * 100))
+  const status = STATUS_STYLES[budgetStatus(spent, budget.monthly)]
 
   return (
     <>
@@ -93,18 +84,17 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-lg bg-pink-400/10 border border-pink-400/30 hover:bg-pink-400/20 md:hidden transition-colors cursor-pointer"
+          className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-lg border border-cyan-400/30 hover:bg-cyan-400/10 md:hidden transition-colors cursor-pointer"
           aria-label="Close sidebar"
         >
-          <X className="w-5 h-5 neon-text-pink" />
+          <X className="w-5 h-5 text-cyan-200" aria-hidden="true" />
         </button>
 
         {/* Menu Items */}
-        <nav className="p-4 space-y-1 mt-2" aria-label="Sidebar">
+        <nav className="p-4 space-y-1 mt-14 md:mt-2" aria-label="Main">
           {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = pathname === item.href
-            const colors = colorMap[item.color] || colorMap.cyan
 
             return (
               <Link
@@ -118,21 +108,16 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   font-rajdhani font-semibold text-base
                   transition-all duration-300 group
                   ${isActive
-                    ? `${colors.bg} ${colors.border} border ${colors.text} ${colors.glow}`
-                    : 'text-cyan-100/80 hover:bg-cyan-400/5 hover:text-cyan-100'
+                    ? 'bg-cyan-400/10 border border-cyan-400/50 text-cyan-300'
+                    : 'border border-transparent text-cyan-100/80 hover:bg-cyan-400/5 hover:text-cyan-100'
                   }
                 `}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-linear-to-b from-cyan-400 to-pink-400" />
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-cyan-400" />
                 )}
-                <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? '' : 'group-hover:scale-110'}`} />
+                <Icon className="w-5 h-5" aria-hidden="true" />
                 {item.label}
-                {item.soon && (
-                  <span className="ml-auto px-1.5 py-0.5 rounded-md bg-yellow-400/10 border border-yellow-400/30 text-[9px] font-orbitron uppercase tracking-wider text-yellow-300">
-                    Soon
-                  </span>
-                )}
               </Link>
             )
           })}
@@ -142,9 +127,9 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="px-4 mt-6">
           <div className="glass-card p-4 rounded-xl border border-cyan-400/20">
             <div className="flex items-center justify-between mb-2">
-              <p className="font-orbitron text-xs text-cyan-400 uppercase tracking-wider">Monthly Budget</p>
+              <p className="font-rajdhani font-semibold text-sm text-cyan-100">This month&apos;s budget</p>
               {usage !== null && (
-                <span className={`text-xs font-rajdhani ${usage > 1 ? "text-red-400" : "text-pink-400"}`}>
+                <span className={`num text-sm ${status.text}`}>
                   {Math.round(usage * 100)}%
                 </span>
               )}
@@ -160,18 +145,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                   aria-valuenow={percent}
                 >
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-cyan-400 via-pink-400 to-purple-500"
+                    className={`h-full rounded-full ${status.bar}`}
                     style={{ width: `${percent}%` }}
                   />
                 </div>
-                <p className="mt-2 text-xs font-rajdhani text-cyan-100/70">
-                  {formatINR(spent)} of {formatINR(budget.monthly)} spent
+                <p className="mt-2 text-sm font-rajdhani text-cyan-100/75">
+                  <span className="num text-cyan-50">{formatINR(spent)}</span> of {formatINR(budget.monthly)} spent
                 </p>
               </>
             ) : (
-              <p className="text-xs font-rajdhani text-cyan-100/70">
+              <p className="text-sm font-rajdhani text-cyan-100/75">
                 No budget set yet.{" "}
-                <Link href="/budget" onClick={onClose} className="neon-text-cyan underline underline-offset-2">
+                <Link href="/budget" onClick={onClose} className="text-cyan-300 underline underline-offset-2">
                   Set one
                 </Link>
               </p>
@@ -181,12 +166,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* Storage note */}
         <div className="px-4 mt-4 pb-6">
-          <div className="glass-card p-4 rounded-xl border border-purple-400/30">
+          <div className="glass-card p-4 rounded-xl border border-cyan-400/15">
             <div className="flex items-start gap-3">
-              <HardDrive className="w-4 h-4 neon-text-purple mt-0.5 shrink-0" />
-              <p className="font-rajdhani text-xs text-cyan-100/70 leading-relaxed">
+              <HardDrive className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="font-rajdhani text-sm text-cyan-100/75 leading-relaxed">
                 Your data is saved only in this browser.{" "}
-                <Link href="/settings" onClick={onClose} className="neon-text-purple underline underline-offset-2">
+                <Link href="/settings" onClick={onClose} className="text-cyan-300 underline underline-offset-2">
                   Back it up
                 </Link>
               </p>

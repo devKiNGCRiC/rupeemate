@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   applyExpenseUpdate,
+  budgetStatus,
   budgetUsage,
+  dailyAllowance,
   categoryTotals,
   csvCell,
   dashboardStats,
@@ -83,8 +85,35 @@ describe("aggregation", () => {
     expect(stats.total).toBe(900)
     expect(stats.thisMonth).toBe(500)
     expect(stats.lastMonth).toBe(400)
-    expect(stats.monthChange).toBeCloseTo(25)
+    // The only August expense is on the 20th, after "today" (the 19th), so
+    // there is nothing from the same days of last month to compare with.
+    expect(stats.lastMonthToDate).toBe(0)
+    expect(stats.monthChange).toBeNull()
     expect(stats.avgPerDay).toBeCloseTo(500 / 19)
+  })
+
+  it("compares this month with the same days of last month", () => {
+    const stats = dashboardStats(
+      [
+        make({ id: "a", amount: 100, date: "2026-09-03" }),
+        make({ id: "b", amount: 80, date: "2026-08-01" }),
+        make({ id: "c", amount: 1000, date: "2026-08-25" }), // after the 5th: not compared
+      ],
+      new Date(2026, 8, 5),
+    )
+    expect(stats.lastMonth).toBe(1080)
+    expect(stats.lastMonthToDate).toBe(80)
+    expect(stats.monthChange).toBeCloseTo(25)
+  })
+
+  it("includes all of a shorter last month late in the month", () => {
+    // 30 March: February has no 30th, so all of February counts
+    const stats = dashboardStats(
+      [make({ id: "a", amount: 50, date: "2026-02-28" }), make({ id: "b", amount: 50, date: "2026-03-02" })],
+      new Date(2026, 2, 30),
+    )
+    expect(stats.lastMonthToDate).toBe(50)
+    expect(stats.monthChange).toBeCloseTo(0)
   })
 
   it("reports no month-over-month change when last month is empty", () => {
@@ -245,5 +274,25 @@ describe("editing and undoing", () => {
     expect(restoreExpenseAt(list, extra, 99).map((e) => e.id)).toEqual(["a", "b", "c", "z"])
     expect(restoreExpenseAt(list, extra, -5).map((e) => e.id)).toEqual(["z", "a", "b", "c"])
     expect(restoreExpenseAt(list, list[0], 0)).toBe(list) // already there: unchanged
+  })
+})
+
+describe("budget status", () => {
+  it("separates unused, on track, close and over", () => {
+    expect(budgetStatus(0, 0)).toBe("none")
+    expect(budgetStatus(0, 1000)).toBe("unused")
+    expect(budgetStatus(500, 1000)).toBe("ok")
+    expect(budgetStatus(850, 1000)).toBe("near")
+    expect(budgetStatus(1000, 1000)).toBe("near")
+    expect(budgetStatus(1001, 1000)).toBe("over")
+  })
+
+  it("spreads what is left over the remaining days, today included", () => {
+    // 5 December: 27 days left (5th..31st)
+    const left = dailyAllowance(3000, 15000, new Date(2026, 11, 5))
+    expect(left?.daysLeft).toBe(27)
+    expect(left?.perDay).toBeCloseTo(12000 / 27)
+    expect(dailyAllowance(100, 0)).toBeNull()
+    expect(dailyAllowance(1500, 1000)).toBeNull()
   })
 })

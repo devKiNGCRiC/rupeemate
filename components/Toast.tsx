@@ -27,22 +27,22 @@ const icons = {
 
 const colors = {
   success: {
-    bg: "bg-green-400/10",
-    border: "border-green-400/40",
-    text: "text-green-400",
-    glow: "shadow-lg shadow-green-400/20",
+    bg: "bg-emerald-950/80",
+    border: "border-emerald-400/40",
+    text: "text-emerald-200",
+    glow: "shadow-lg shadow-black/40",
   },
   error: {
-    bg: "bg-pink-400/10",
-    border: "border-pink-400/40",
-    text: "neon-text-pink",
-    glow: "shadow-lg shadow-pink-400/20",
+    bg: "bg-rose-950/80",
+    border: "border-rose-400/40",
+    text: "text-rose-100",
+    glow: "shadow-lg shadow-black/40",
   },
   info: {
-    bg: "bg-cyan-400/10",
+    bg: "bg-slate-950/85",
     border: "border-cyan-400/40",
-    text: "neon-text-cyan",
-    glow: "shadow-lg shadow-cyan-400/20",
+    text: "text-cyan-50",
+    glow: "shadow-lg shadow-black/40",
   },
 }
 
@@ -72,7 +72,7 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
         className={`${colorScheme.bg} ${colorScheme.border} ${colorScheme.glow} backdrop-blur-xl border rounded-2xl p-4 flex items-start gap-3`}
       >
         <Icon className={`w-5 h-5 ${colorScheme.text} shrink-0 mt-0.5`} />
-        <p className={`font-rajdhani text-sm ${colorScheme.text} flex-1 leading-relaxed`}>
+        <p className={`font-rajdhani text-base ${colorScheme.text} flex-1 leading-relaxed`}>
           {message}
         </p>
         {action && (
@@ -82,7 +82,7 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
               action.onClick()
               onClose()
             }}
-            className={`px-3 py-1 rounded-lg border ${colorScheme.border} font-orbitron text-[10px] uppercase tracking-wider ${colorScheme.text} hover:bg-white/10 transition-colors cursor-pointer shrink-0`}
+            className="px-3 min-h-9 rounded-lg bg-cyan-400 text-black font-rajdhani font-bold text-sm hover:bg-cyan-300 transition-colors cursor-pointer shrink-0"
           >
             {action.label}
           </button>
@@ -90,7 +90,7 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           aria-label="Close notification"
         >
           <X className={`w-4 h-4 ${colorScheme.text}`} />

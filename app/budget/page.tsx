@@ -7,16 +7,18 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangle, CheckCircle2, Save, Trash2 } from "lucide-react"
+import { Save, Trash2 } from "lucide-react"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import Toast, { type ToastType } from "@/components/Toast"
+import { STATUS_STYLES } from "@/components/ui/status"
 import {
   CATEGORIES,
   MAX_AMOUNT,
-  NEON_GRADIENTS,
+  budgetStatus,
   budgetUsage,
   categoryTotals,
+  dailyAllowance,
   dashboardStats,
   formatINR,
   type Budget,
@@ -30,16 +32,41 @@ export default function BudgetPage() {
       {ready ? (
         <BudgetContent />
       ) : (
-        <p className="text-center font-rajdhani text-cyan-100/50 py-12" role="status">Loading your budget…</p>
+        <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your budget…</p>
       )}
     </PageShell>
   )
 }
 
-function usageTone(usage: number) {
-  if (usage > 1) return { text: "text-red-400", label: "Over budget" }
-  if (usage >= 0.8) return { text: "text-yellow-300", label: "Close to the limit" }
-  return { text: "text-green-400", label: "On track" }
+/** One budget line: label, status, bar and the numbers under it. */
+function BudgetLine({ label, spent, limit, large = false }: { label: string; spent: number; limit: number; large?: boolean }) {
+  const status = budgetStatus(spent, limit)
+  const style = STATUS_STYLES[status]
+  const usage = budgetUsage(spent, limit) ?? 0
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 mb-2">
+        <span className={`font-rajdhani font-semibold text-cyan-50 ${large ? "text-lg" : "text-base"}`}>{label}</span>
+        <span className={`font-rajdhani text-sm font-semibold ${style.text}`}>{style.label}</span>
+      </div>
+      <div
+        className={`${large ? "h-3" : "h-2"} rounded-full bg-black/40 overflow-hidden ring-1 ring-inset ring-cyan-400/10`}
+        role="progressbar"
+        aria-label={`${label} budget used`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.min(100, Math.round(usage * 100))}
+      >
+        <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${Math.min(100, usage * 100)}%` }} />
+      </div>
+      <p className="mt-1.5 font-rajdhani text-sm text-cyan-100/75">
+        <span className="num text-cyan-50">{formatINR(spent)}</span> of {formatINR(limit)}
+        {status === "over"
+          ? <span className="text-rose-300">, {formatINR(spent - limit)} over</span>
+          : `, ${formatINR(limit - spent)} left`}
+      </p>
+    </div>
+  )
 }
 
 function BudgetContent() {
@@ -100,111 +127,73 @@ function BudgetContent() {
   }
 
   const overall = budgetUsage(thisMonth.thisMonth, budget.monthly)
+  const allowance = dailyAllowance(thisMonth.thisMonth, budget.monthly)
   const limitedCategories = CATEGORIES.filter((c) => (budget.categories[c.name] ?? 0) > 0)
   const categorySum = Object.values(budget.categories).reduce((a, b) => a + b, 0)
 
   const inputClass =
-    "w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/30 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
+    "w-full px-4 py-3 min-h-12 rounded-xl bg-black/40 border border-cyan-400/20 text-white font-rajdhani placeholder:text-cyan-100/50 focus:outline-none focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/20 transition-all duration-300"
 
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Progress */}
-        <section className="holo-card p-6 rounded-2xl border border-green-400/20" aria-labelledby="progress-heading">
-          <h2 id="progress-heading" className="text-lg font-orbitron font-bold text-green-400 mb-5">THIS MONTH</h2>
+        <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="progress-heading">
+          <h2 id="progress-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-5">This month</h2>
 
           {overall === null && limitedCategories.length === 0 ? (
-            <p className="font-rajdhani text-cyan-100/70 leading-relaxed">
+            <p className="font-rajdhani text-base text-cyan-100/75 leading-relaxed">
               You have not set a budget yet. Enter a monthly limit (and optionally limits per category) and your progress will show up here.
-              So far this month you have spent <span className="neon-text-cyan font-semibold">{formatINR(thisMonth.thisMonth)}</span>.
+              So far this month you have spent <span className="num text-white">{formatINR(thisMonth.thisMonth)}</span>.
             </p>
           ) : (
             <div className="space-y-6">
               {overall !== null && (
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-orbitron text-xs uppercase tracking-wider text-cyan-100/80">Overall</span>
-                    <span className={`flex items-center gap-1.5 font-rajdhani text-sm ${usageTone(overall).text}`}>
-                      {overall > 1 ? <AlertTriangle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                      {usageTone(overall).label}
-                    </span>
-                  </div>
-                  <div
-                    className="h-3 rounded-full bg-black/40 overflow-hidden"
-                    role="progressbar"
-                    aria-label="Overall budget used"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.min(100, Math.round(overall * 100))}
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.min(100, overall * 100)}%`,
-                        background: overall > 1 ? "linear-gradient(90deg, #ff0040, #ff006e)" : NEON_GRADIENTS.green,
-                      }}
-                    />
-                  </div>
-                  <p className="mt-2 font-rajdhani text-sm text-cyan-100/70">
-                    {formatINR(thisMonth.thisMonth)} of {formatINR(budget.monthly)} ({Math.round(overall * 100)}%)
-                    {overall > 1
-                      ? ` · over by ${formatINR(thisMonth.thisMonth - budget.monthly)}`
-                      : ` · ${formatINR(budget.monthly - thisMonth.thisMonth)} left`}
-                  </p>
+                  {allowance && (
+                    <div className="mb-5 p-4 rounded-xl bg-cyan-400/5 border border-cyan-400/20">
+                      <p className="font-rajdhani text-sm font-semibold text-cyan-100/75">You can spend</p>
+                      <p className="num text-4xl text-white">
+                        {formatINR(Math.floor(allowance.perDay))}<span className="text-xl text-cyan-100/75 font-semibold"> a day</span>
+                      </p>
+                      <p className="font-rajdhani text-sm text-cyan-100/75">
+                        for the {allowance.daysLeft} {allowance.daysLeft === 1 ? "day" : "days"} left this month, today included
+                      </p>
+                    </div>
+                  )}
+                  <BudgetLine label="Overall" spent={thisMonth.thisMonth} limit={budget.monthly} large />
                 </div>
               )}
 
-              {limitedCategories.map((cat) => {
-                const limit = budget.categories[cat.name]
-                const spent = spentByCategory.get(cat.name) ?? 0
-                const usage = spent / limit
-                const tone = usageTone(usage)
-                return (
-                  <div key={cat.name}>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="font-rajdhani text-sm text-cyan-100 font-medium">{cat.icon} {cat.name}</span>
-                      <span className={`font-rajdhani text-xs ${tone.text}`}>{tone.label}</span>
-                    </div>
-                    <div
-                      className="h-1.5 rounded-full bg-black/40 overflow-hidden"
-                      role="progressbar"
-                      aria-label={`${cat.name} budget used`}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.min(100, Math.round(usage * 100))}
-                    >
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${Math.min(100, usage * 100)}%`,
-                          background: usage > 1 ? "linear-gradient(90deg, #ff0040, #ff006e)" : NEON_GRADIENTS[cat.color],
-                        }}
-                      />
-                    </div>
-                    <p className="mt-1 font-rajdhani text-xs text-cyan-100/60">
-                      {formatINR(spent)} of {formatINR(limit)}
-                      {usage > 1 ? ` · over by ${formatINR(spent - limit)}` : ""}
-                    </p>
-                  </div>
-                )
-              })}
+              {limitedCategories.length > 0 && (
+                <div className="space-y-5 pt-1">
+                  {limitedCategories.map((cat) => (
+                    <BudgetLine
+                      key={cat.name}
+                      label={`${cat.icon} ${cat.name}`}
+                      spent={spentByCategory.get(cat.name) ?? 0}
+                      limit={budget.categories[cat.name]}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>
 
         {/* Editor */}
-        <section className="holo-card p-6 rounded-2xl border border-cyan-400/20" aria-labelledby="edit-heading">
-          <h2 id="edit-heading" className="text-lg font-orbitron font-bold neon-text-cyan mb-5">SET LIMITS</h2>
+        <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="edit-heading">
+          <h2 id="edit-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-5">Set limits</h2>
 
           <form onSubmit={handleSave} className="space-y-5" noValidate>
             {error && (
-              <div role="alert" className="p-3 rounded-xl bg-pink-500/10 border border-pink-400/30 font-rajdhani text-sm text-pink-200">
+              <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/40 font-rajdhani text-sm text-rose-100">
                 {error}
               </div>
             )}
 
             <div>
-              <label htmlFor="budget-monthly" className="block mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-cyan">
+              <label htmlFor="budget-monthly" className="block mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 Monthly budget (₹)
               </label>
               <input
@@ -222,13 +211,13 @@ function BudgetContent() {
             </div>
 
             <fieldset>
-              <legend className="mb-2 font-orbitron text-[10px] uppercase tracking-wider neon-text-purple">
+              <legend className="mb-2 font-rajdhani font-semibold text-sm text-cyan-100">
                 Category limits (optional)
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {CATEGORIES.map((cat) => (
                   <div key={cat.name}>
-                    <label htmlFor={`budget-${cat.name}`} className="block mb-1 font-rajdhani text-xs text-cyan-100/70">
+                    <label htmlFor={`budget-${cat.name}`} className="block mb-1 font-rajdhani text-sm text-cyan-100/75">
                       {cat.icon} {cat.name}
                     </label>
                     <input
@@ -250,7 +239,7 @@ function BudgetContent() {
             </fieldset>
 
             {budget.monthly > 0 && categorySum > budget.monthly && (
-              <p className="font-rajdhani text-xs text-yellow-300">
+              <p className="font-rajdhani text-sm text-amber-300">
                 Your category limits add up to {formatINR(categorySum)}, which is more than your monthly budget of {formatINR(budget.monthly)}.
               </p>
             )}
@@ -258,19 +247,19 @@ function BudgetContent() {
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="submit"
-                className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl font-orbitron text-sm tracking-wider bg-linear-to-r from-cyan-500/20 to-pink-500/20 border border-cyan-400/40 hover:border-cyan-400/70 text-cyan-100 hover:text-white transition-all duration-300 cursor-pointer"
+                className="flex-1 flex items-center justify-center gap-2 min-h-12 rounded-xl font-rajdhani font-bold text-base bg-cyan-400 text-black hover:bg-cyan-300 transition-colors cursor-pointer"
               >
-                <Save className="w-4 h-4" />
-                SAVE BUDGET
+                <Save className="w-5 h-5" aria-hidden="true" />
+                Save budget
               </button>
               <button
                 type="button"
                 onClick={handleClear}
                 disabled={budget.monthly === 0 && limitedCategories.length === 0}
-                className="flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-orbitron text-sm tracking-wider bg-black/40 border border-pink-400/30 text-pink-200 hover:border-pink-400/60 transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-2 px-5 min-h-12 rounded-xl font-rajdhani font-semibold text-base bg-black/40 border border-rose-400/30 text-rose-200 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <Trash2 className="w-4 h-4" />
-                CLEAR
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                Clear budget
               </button>
             </div>
           </form>

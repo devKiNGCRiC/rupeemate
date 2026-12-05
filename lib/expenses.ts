@@ -218,8 +218,15 @@ export function monthlyTotals(expenses: Expense[], count: number, now: Date = ne
 export interface DashboardStats {
   total: number
   thisMonth: number
+  /** All of last month. */
   lastMonth: number
-  /** Percent change vs last month, or null when last month has no spend. */
+  /** Last month up to the same day of the month as today (1st..today's date). */
+  lastMonthToDate: number
+  /**
+   * Percent change of this month so far vs the same days of last month, or
+   * null when there is nothing to compare with. Comparing 5 days of this month
+   * with all 30 of last month would always look like a big drop.
+   */
   monthChange: number | null
   avgPerDay: number
   thisMonthExpenses: Expense[]
@@ -229,13 +236,19 @@ export function dashboardStats(expenses: Expense[], now: Date = new Date()): Das
   const thisKey = toMonthKey(now)
   const lastKey = shiftMonth(thisKey, -1)
   const thisMonthExpenses = expensesInMonth(expenses, thisKey)
+  const lastMonthExpenses = expensesInMonth(expenses, lastKey)
   const thisMonth = sumAmounts(thisMonthExpenses)
-  const lastMonth = sumAmounts(expensesInMonth(expenses, lastKey))
+  const lastMonth = sumAmounts(lastMonthExpenses)
+  // "YYYY-MM-DD" compares correctly as a string; a short last month (e.g. Feb
+  // on the 30th) simply includes all of it.
+  const sameDayLastMonth = `${lastKey}-${String(now.getDate()).padStart(2, "0")}`
+  const lastMonthToDate = sumAmounts(lastMonthExpenses.filter((e) => e.date <= sameDayLastMonth))
   return {
     total: sumAmounts(expenses),
     thisMonth,
     lastMonth,
-    monthChange: lastMonth > 0 ? ((thisMonth - lastMonth) / lastMonth) * 100 : null,
+    lastMonthToDate,
+    monthChange: lastMonthToDate > 0 ? ((thisMonth - lastMonthToDate) / lastMonthToDate) * 100 : null,
     avgPerDay: thisMonth / now.getDate(),
     thisMonthExpenses,
   }
@@ -250,6 +263,35 @@ export function recentExpenses(expenses: Expense[], limit: number): Expense[] {
 /** Spend / limit as a 0..n ratio, or null when no limit is set. */
 export function budgetUsage(spent: number, limit: number): number | null {
   return limit > 0 ? spent / limit : null
+}
+
+/** Share of a budget at which it is shown as "close to the limit". */
+export const BUDGET_WARN_AT = 0.85
+
+export type BudgetStatus = "none" | "unused" | "ok" | "near" | "over"
+
+/**
+ * Status of one budget line. "unused" (a limit with nothing spent yet) is kept
+ * apart from "ok" so the page does not label every empty category "On track".
+ */
+export function budgetStatus(spent: number, limit: number): BudgetStatus {
+  const usage = budgetUsage(spent, limit)
+  if (usage === null) return "none"
+  if (spent <= 0) return "unused"
+  if (usage > 1) return "over"
+  if (usage >= BUDGET_WARN_AT) return "near"
+  return "ok"
+}
+
+/**
+ * How much can still be spent per day for the rest of the month, today
+ * included. Null when no limit is set or the limit is already used up.
+ */
+export function dailyAllowance(spent: number, limit: number, now: Date = new Date()): { perDay: number; daysLeft: number } | null {
+  if (limit <= 0 || spent >= limit) return null
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  const daysLeft = daysInMonth - now.getDate() + 1
+  return { perDay: (limit - spent) / daysLeft, daysLeft }
 }
 
 /* ---------------------------------------------

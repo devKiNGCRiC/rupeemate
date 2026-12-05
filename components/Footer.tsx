@@ -14,7 +14,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-linear-to-br from-cyan-400/20 to-pink-400/20 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-cyan-400/15 flex items-center justify-center">
                 <Zap className="w-4 h-4 neon-text-cyan" />
               </div>
               <span className="text-lg font-bungee holographic">RUPEEMATE</span>
@@ -26,7 +26,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-orbitron text-xs neon-text-cyan uppercase tracking-[0.3em] mb-4">
+            <h4 className="font-rajdhani font-bold text-base text-cyan-100 mb-3">
               Navigate
             </h4>
             <ul className="space-y-2.5 font-rajdhani text-sm text-cyan-100/70">
@@ -39,20 +39,20 @@ export default function Footer() {
 
           {/* Resources */}
           <div>
-            <h4 className="font-orbitron text-xs neon-text-pink uppercase tracking-[0.3em] mb-4">
-              Your Data
+            <h4 className="font-rajdhani font-bold text-base text-cyan-100 mb-3">
+              Your data
             </h4>
             <ul className="space-y-2.5 font-rajdhani text-sm text-cyan-100/70">
-              <li><Link href="/privacy" className="hover:text-pink-400 transition-colors">Privacy</Link></li>
-              <li><Link href="/settings" className="hover:text-pink-400 transition-colors">Export &amp; backup</Link></li>
+              <li><Link href="/privacy" className="hover:text-cyan-300 transition-colors">Privacy</Link></li>
+              <li><Link href="/settings" className="hover:text-cyan-300 transition-colors">Export &amp; backup</Link></li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-10 pt-6 border-t border-cyan-400/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-rajdhani text-xs text-cyan-100/50">
-            © {new Date().getFullYear()} RupeeMate. Crafted with <Heart className="inline w-3 h-3 neon-text-pink" aria-label="love" /> in India
+          <p className="font-rajdhani text-sm text-cyan-100/65">
+            © {new Date().getFullYear()} RupeeMate. Crafted with <Heart className="inline w-3.5 h-3.5 text-rose-300" aria-label="love" /> in India
           </p>
         </div>
       </div>

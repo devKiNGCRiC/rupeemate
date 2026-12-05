@@ -10,7 +10,6 @@ import Header from "./Header"
 import Sidebar from "./Sidebar"
 import Footer from "./Footer"
 import TopLoadingBar from "./TopLoadingBar"
-import FloatingActionButton from "./FloatingActionButton"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -32,7 +31,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex pt-16">
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
 
-        <main id="main-content" className="flex-1 md:ml-64 transition-all duration-300 min-h-[calc(100vh-4rem)]">
+        <main id="main-content" className="flex-1 min-w-0 md:ml-64 min-h-[calc(100vh-4rem)]">
           {children}
         </main>
       </div>
@@ -41,7 +40,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Footer />
       </div>
 
-      <FloatingActionButton />
     </div>
   )
 }

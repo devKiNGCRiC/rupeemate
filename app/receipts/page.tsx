@@ -13,20 +13,20 @@ export const metadata: Metadata = { title: "Receipts" }
 
 export default function ReceiptsPage() {
   return (
-    <PageShell title="RECEIPTS" subtitle="Attach and scan receipts">
+    <PageShell title="RECEIPTS" subtitle="Attaching and scanning receipts">
       <div className="max-w-2xl mx-auto text-center">
-        <div className="holo-card p-10 rounded-2xl neon-border-cyan">
-          <Receipt className="w-16 h-16 neon-text-cyan mx-auto mb-6 animate-float" aria-hidden="true" />
-          <p className="text-2xl font-orbitron font-bold neon-text-cyan mb-4">NOT AVAILABLE YET</p>
+        <div className="holo-card p-10 rounded-2xl border border-cyan-400/20">
+          <Receipt className="w-16 h-16 neon-text-cyan mx-auto mb-6" aria-hidden="true" />
+          <p className="text-2xl font-orbitron font-bold neon-text-cyan mb-4">Not available yet</p>
           <p className="font-rajdhani text-lg text-cyan-100 leading-relaxed mb-6">
             Receipt attachments and scanning are planned, but they need secure file storage that this
             browser-only version does not have. Your expenses are not affected.
           </p>
           <Link
             href="/expenses"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-400/10 border border-cyan-400/30 hover:bg-cyan-400/20 hover:border-cyan-400/50 font-orbitron text-sm neon-text-cyan"
+            className="inline-flex items-center gap-2 px-6 min-h-12 rounded-xl bg-cyan-400 text-black font-rajdhani font-bold text-base hover:bg-cyan-300 transition-colors"
           >
-            BACK TO EXPENSES
+            Back to expenses
           </Link>
         </div>
       </div>

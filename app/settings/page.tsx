@@ -86,12 +86,12 @@ export default function SettingsPage() {
   }
 
   const actionButton =
-    "flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-xl font-orbitron text-xs tracking-wider border transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+    "flex items-center justify-center gap-2 px-5 min-h-12 rounded-xl font-rajdhani font-semibold text-base border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
 
   return (
     <PageShell title="SETTINGS" subtitle="Back up, restore and manage the data saved in this browser">
       {!ready ? (
-        <p className="text-center font-rajdhani text-cyan-100/50 py-12" role="status">Loading…</p>
+        <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading…</p>
       ) : (
         <div className="max-w-3xl space-y-6">
           <section className="holo-card p-6 rounded-2xl border border-cyan-400/20" aria-labelledby="storage-heading">
@@ -100,8 +100,8 @@ export default function SettingsPage() {
                 <HardDrive className="w-5 h-5 neon-text-cyan" />
               </div>
               <div>
-                <h2 id="storage-heading" className="text-lg font-orbitron font-bold neon-text-cyan mb-2">WHERE YOUR DATA LIVES</h2>
-                <p className="font-rajdhani text-cyan-100/70 leading-relaxed">
+                <h2 id="storage-heading" className="text-lg font-orbitron font-bold neon-text-cyan mb-2">Where your data lives</h2>
+                <p className="font-rajdhani text-base text-cyan-100/75 leading-relaxed">
                   RupeeMate has no accounts and no server database. Your {expenses.length} expense{expenses.length === 1 ? "" : "s"}
                   {hasBudget ? " and your budget are" : " are"} saved only in this browser on this device.
                   Clearing site data, using a private window or switching browsers will lose them,
@@ -111,33 +111,36 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section className="holo-card p-6 rounded-2xl border border-pink-400/20" aria-labelledby="export-heading">
-            <h2 id="export-heading" className="text-lg font-orbitron font-bold neon-text-pink mb-4">EXPORT</h2>
+          <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="export-heading">
+            <h2 id="export-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-2">Download your data</h2>
+            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
+              A spreadsheet to read in Excel or Google Sheets, or a backup file to restore into RupeeMate later.
+            </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 type="button"
                 onClick={exportCsv}
                 disabled={expenses.length === 0}
-                className={`${actionButton} bg-pink-400/10 border-pink-400/30 neon-text-pink hover:bg-pink-400/20`}
+                className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
               >
-                <Download className="w-4 h-4" />
-                EXPORT CSV (SPREADSHEET)
+                <Download className="w-4 h-4" aria-hidden="true" />
+                Spreadsheet (.csv)
               </button>
               <button
                 type="button"
                 onClick={exportBackup}
                 disabled={empty}
-                className={`${actionButton} bg-cyan-400/10 border-cyan-400/30 neon-text-cyan hover:bg-cyan-400/20`}
+                className={`${actionButton} bg-cyan-400 border-cyan-400 text-black font-bold hover:bg-cyan-300`}
               >
-                <FileJson className="w-4 h-4" />
-                DOWNLOAD BACKUP (JSON)
+                <FileJson className="w-4 h-4" aria-hidden="true" />
+                Backup file (.json)
               </button>
             </div>
           </section>
 
-          <section className="holo-card p-6 rounded-2xl border border-purple-400/20" aria-labelledby="import-heading">
-            <h2 id="import-heading" className="text-lg font-orbitron font-bold neon-text-purple mb-2">RESTORE FROM BACKUP</h2>
-            <p className="font-rajdhani text-sm text-cyan-100/70 mb-4">
+          <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="import-heading">
+            <h2 id="import-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-2">Restore from a backup</h2>
+            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
               Choose a RupeeMate backup (.json). Expenses are added to what you already have and duplicates are skipped.
               If the backup includes a budget, it replaces your current one.
             </p>
@@ -153,16 +156,16 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
-              className={`${actionButton} bg-purple-400/10 border-purple-400/30 neon-text-purple hover:bg-purple-400/20`}
+              className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
             >
-              <Upload className="w-4 h-4" />
-              CHOOSE BACKUP FILE
+              <Upload className="w-4 h-4" aria-hidden="true" />
+              Choose backup file
             </button>
           </section>
 
-          <section className="holo-card p-6 rounded-2xl border border-red-400/30" aria-labelledby="danger-heading">
-            <h2 id="danger-heading" className="text-lg font-orbitron font-bold text-red-400 mb-2">DELETE ALL DATA</h2>
-            <p className="font-rajdhani text-sm text-cyan-100/70 mb-4">
+          <section className="holo-card p-6 rounded-2xl border border-rose-400/30" aria-labelledby="danger-heading">
+            <h2 id="danger-heading" className="text-lg font-orbitron font-bold text-rose-300 mb-2">Delete all data</h2>
+            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
               Permanently removes every expense and your budget from this browser. This cannot be undone, so download a backup first.
             </p>
             {confirmingClear ? (
@@ -170,17 +173,17 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className={`${actionButton} bg-red-500/20 border-red-400/60 text-red-300 hover:bg-red-500/30`}
+                  className={`${actionButton} bg-rose-500 border-rose-500 text-white font-bold hover:bg-rose-600`}
                 >
-                  <Trash2 className="w-4 h-4" />
-                  YES, DELETE EVERYTHING
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  Yes, delete everything
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmingClear(false)}
-                  className={`${actionButton} bg-black/40 border-cyan-400/20 text-cyan-100/70 hover:border-cyan-400/40`}
+                  className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
                 >
-                  CANCEL
+                  Keep my data
                 </button>
               </div>
             ) : (
@@ -188,10 +191,10 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => setConfirmingClear(true)}
                 disabled={empty}
-                className={`${actionButton} bg-red-500/10 border-red-400/30 text-red-300 hover:bg-red-500/20`}
+                className={`${actionButton} bg-black/40 border-rose-400/40 text-rose-200 hover:bg-rose-500/10`}
               >
-                <Trash2 className="w-4 h-4" />
-                DELETE ALL DATA
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                Delete all data
               </button>
             )}
           </section>
