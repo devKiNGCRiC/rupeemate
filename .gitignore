@@ -42,3 +42,7 @@ next-env.d.ts
 
 # learning materials (not for production)
 /_learning/
+
+# playwright
+/test-results/
+/playwright-report/

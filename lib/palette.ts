@@ -30,6 +30,15 @@ export const PALETTE = {
   warn: "#C98A00",
   warnText: "#8A5E00",
   danger: "#C8102E",
+  dangerHover: "#A90D26",
+  /* Status hues for the navy sidebar, where the light-theme ones are too dark */
+  goodOnInk: "#7FD39A",
+  warnOnInk: "#F2C14E",
+  dangerOnInk: "#FF8A9A",
+  /* Pale green panel ("your data stays here") */
+  goodWash: "#F3F8F4",
+  /* Input placeholders: lighter than inkMuted, still AA on white */
+  placeholder: "#6E7389",
 } as const
 
 export type CategoryColorKey = "food" | "transport" | "entertainment" | "shopping" | "bills" | "health" | "other"

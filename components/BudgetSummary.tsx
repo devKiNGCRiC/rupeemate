@@ -26,7 +26,7 @@ export default function BudgetSummary({ onDark = false, onNavigate }: { onDark?:
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className={cn("text-sm font-semibold", strong)}>This month&apos;s budget</p>
         {usage !== null && (
-          <span className={cn("num text-sm", onDark ? (status === "ok" ? "text-[#7FD39A]" : status === "near" ? "text-[#F2C14E]" : status === "over" ? "text-[#FF8A9A]" : muted) : STATUS_STYLES[status].text)}>
+          <span className={cn("num text-sm", onDark ? (status === "ok" ? "text-good-on-ink" : status === "near" ? "text-warn-on-ink" : status === "over" ? "text-danger-on-ink" : muted) : STATUS_STYLES[status].text)}>
             {Math.round(usage * 100)}%
           </span>
         )}

@@ -24,6 +24,7 @@ import {
   type Expense,
   type ExpenseData,
 } from "@/lib/expenses"
+import type { QuickPick } from "@/lib/insights"
 
 export type { ExpenseData }
 
@@ -38,6 +39,8 @@ interface ExpenseFormProps {
    */
   editing?: Expense | null
   onCancelEdit?: () => void
+  /** Frequent expenses offered as one-tap fills when adding (lib/insights quickPicks). */
+  quickPicks?: QuickPick[]
 }
 
 const splitList = (value: string) => value.split(",").map((t) => t.trim()).filter(Boolean)
@@ -52,7 +55,7 @@ function useToday(): string {
   return useSyncExternalStore(noSubscribe, () => toDateKey(new Date()), () => "")
 }
 
-export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, editing = null, onCancelEdit }: ExpenseFormProps) {
+export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, editing = null, onCancelEdit, quickPicks = [] }: ExpenseFormProps) {
   const uid = useId()
   const id = (name: string) => `${uid}-${name}`
 
@@ -91,6 +94,18 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
   const [error, setError] = useState("")
 
   const currentCategory = CATEGORIES.find((c) => c.name === category)
+
+  // Fill the form from a frequent expense, then put the cursor on the amount:
+  // it is the one field most likely to differ this time.
+  const applyPick = (p: QuickPick) => {
+    setAmount(String(p.amount))
+    setCategory(p.category)
+    setDescription(p.description)
+    setSubCategory(p.subCategory ?? "")
+    if (p.paymentMethod) setAdv((a) => ({ ...a, paymentMethod: p.paymentMethod ?? a.paymentMethod }))
+    setError("")
+    requestAnimationFrame(() => amountRef.current?.select())
+  }
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -189,6 +204,27 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
           <div id={id("error")} role="alert" className="flex items-center gap-2 rounded-[var(--radius-control)] border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
             <WarningCircleIcon size={18} weight="fill" className="shrink-0" aria-hidden="true" />
             {error}
+          </div>
+        )}
+
+        {!editing && quickPicks.length > 0 && (
+          <div role="group" aria-labelledby={id("quick")}>
+            <p id={id("quick")} className={labelClass}>Quick add</p>
+            {/* One swipeable row on phones so the amount field stays in view; wraps on wider screens */}
+            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+              {quickPicks.map((p) => (
+                <button
+                  key={`${p.description}|${p.category}`}
+                  type="button"
+                  onClick={() => applyPick(p)}
+                  className={cn(chipClass(false), "shrink-0")}
+                  aria-label={`Fill in ${p.description}, ${p.category}, ₹${p.amount}`}
+                >
+                  <span className="max-w-40 truncate">{p.description}</span>
+                  <span className="num text-ink-muted">₹{p.amount.toLocaleString("en-IN")}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

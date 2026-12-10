@@ -8,6 +8,7 @@ import Sidebar from "./Sidebar"
 import Footer from "./Footer"
 import BottomNav from "./BottomNav"
 import TopLoadingBar from "./TopLoadingBar"
+import DemoBanner from "./DemoBanner"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main id="main-content" className="flex-1 pb-24 md:pb-0">
+          <DemoBanner />
           {children}
         </main>
         <Footer />

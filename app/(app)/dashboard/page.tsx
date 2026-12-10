@@ -8,11 +8,16 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowDownRightIcon, ArrowUpRightIcon, ChartBarIcon, PlusIcon } from "@phosphor-icons/react/ssr"
+import { useState } from "react"
+import { ArrowDownRightIcon, ArrowUpRightIcon, ChartBarIcon, PlusIcon, SparkleIcon } from "@phosphor-icons/react/ssr"
 import PageShell from "@/components/PageShell"
 import { useAppData } from "@/components/AppDataProvider"
 import BarList from "@/components/ui/BarList"
-import { ButtonLink } from "@/components/ui/Button"
+import Button, { ButtonLink } from "@/components/ui/Button"
+import Toast, { type ToastType } from "@/components/Toast"
+import BackupReminder from "@/components/dashboard/BackupReminder"
+import DueNow from "@/components/dashboard/DueNow"
+import Insights from "@/components/dashboard/Insights"
 import Card, { CardTitle } from "@/components/ui/Card"
 import CategoryIcon, { categoryColorVar } from "@/components/ui/CategoryIcon"
 import Guilloche from "@/components/ui/Guilloche"
@@ -37,7 +42,9 @@ import {
 const link = "font-semibold text-saffron-text underline-offset-2 hover:underline"
 
 export default function DashboardPage() {
-  const { ready, expenses, budget } = useAppData()
+  const { ready, expenses, budget, loadDemo } = useAppData()
+  const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null)
+  const blocked = "Done, but your browser blocked saving. It will be lost when you close this tab."
 
   const now = new Date()
   const stats = dashboardStats(expenses, now)
@@ -61,16 +68,23 @@ export default function DashboardPage() {
         <EmptyState
           icon={ChartBarIcon}
           title="Nothing to show yet"
-          text="Add your first expense and this page will show what you spent this month, where it went and how much budget is left."
+          text="Add your first expense and this page will show what you spent this month, where it went and how much budget is left. Or look around with six months of sample data first."
           action={
-            <ButtonLink href="/expenses#add-expense">
-              <PlusIcon size={20} weight="bold" aria-hidden="true" />
-              Add an expense
-            </ButtonLink>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/expenses#add-expense">
+                <PlusIcon size={20} weight="bold" aria-hidden="true" />
+                Add an expense
+              </ButtonLink>
+              <Button variant="secondary" onClick={() => !loadDemo() && setToast({ message: blocked, type: "error" })}>
+                <SparkleIcon size={20} aria-hidden="true" />
+                Try with sample data
+              </Button>
+            </div>
           }
         />
       ) : (
         <>
+          <BackupReminder />
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* This month leads; the other figures support it */}
             <Card className="relative overflow-hidden sm:col-span-2" padded={false}>
@@ -163,6 +177,12 @@ export default function DashboardPage() {
             </Card>
           </div>
 
+          {/* Each card hides itself when it has nothing to say; the row collapses when both do */}
+          <div className="mb-6 grid grid-cols-1 items-start gap-4 empty:hidden lg:grid-cols-2">
+            <Insights expenses={expenses} spent={stats.thisMonth} limit={budget.monthly} now={now} />
+            <DueNow onLogged={(message, saved) => setToast(saved ? { message, type: "success" } : { message: blocked, type: "error" })} />
+          </div>
+
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
             <Card as="section" className="lg:col-span-2" aria-labelledby="by-category">
               <CardTitle id="by-category" action={<span className="text-sm text-ink-muted">{monthName}</span>}>
@@ -208,6 +228,7 @@ export default function DashboardPage() {
           </div>
         </>
       )}
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </PageShell>
   )
 }

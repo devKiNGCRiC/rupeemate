@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Latin, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { AppDataProvider } from "@/components/AppDataProvider";
+import ServiceWorker from "@/components/ServiceWorker";
 
 // Anek Latin (Ek Type, Mumbai): variable width, condensed for headings.
 const anek = Anek_Latin({
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
   },
   description,
   applicationName: "RupeeMate",
+  appleWebApp: { capable: true, title: "RupeeMate", statusBarStyle: "default" },
   openGraph: {
     title: "RupeeMate - Expense Tracker",
     description,
@@ -55,6 +57,7 @@ export default function RootLayout({
         <AppDataProvider>
           {children}
         </AppDataProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

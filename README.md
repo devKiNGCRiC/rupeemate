@@ -31,23 +31,25 @@ The screenshots below use sample data.
 
 | Area | What you can do |
 | --- | --- |
-| **Expenses** | Add expenses in Basic or Advanced mode (sub-category, payment method, tags, location, notes) with the date set to today, search, filter by category / payment method / date range, sort, **edit**, delete with **undo**. "+ Add expense" in the header works from every page |
-| **Dashboard** | This month's spend compared with the same days of last month, budget left and how much you can spend per day, average per day, category breakdown, latest expenses |
+| **Expenses** | Add expenses in Basic or Advanced mode (sub-category, payment method, tags, location, notes) with the date set to today, **Quick add** chips that fill the form from what you log most often, search, filter by category / payment method / date range, sort, **edit**, delete with **undo**. Long lists load 50 at a time. "+ Add expense" in the header works from every page |
+| **Dashboard** | This month's spend compared with the same days of last month, budget left and how much you can spend per day, average per day, **insights** (when you will hit your budget at this pace, with fixed bills like rent counted once; the category that changed most since last month), **recurring bills that are due** with one-tap logging, a **backup reminder**, category breakdown, latest expenses |
 | **Analytics** | 6-month trend (the current month is marked "so far"), spend by category and payment method, biggest expenses |
 | **Categories** | Totals per category and sub-category, biggest first |
 | **Budget** | Overall monthly limit and optional per-category limits, a daily allowance for the rest of the month, and status for each line: on track, close to the limit or over |
-| **Settings** | Export to CSV, download / restore a JSON backup, delete all data |
-| **Privacy** | See [/privacy](app/privacy/page.tsx): no accounts, no analytics, no cookies |
+| **Settings** | Export to CSV, download / restore a JSON backup, add or remove **sample data**, delete all data |
+| **Sample data** | New visitors can fill the app with six months of realistic spending ("Try with sample data" on the empty dashboard). A banner shows while it is there, and removing it keeps anything you added yourself |
+| **Install & offline** | Installable as an app (web manifest + icons). A service worker keeps every page available without a network; your data is already on the device |
+| **Privacy** | See [/privacy](app/%28app%29/privacy/page.tsx): no accounts, no analytics, no cookies |
 
 ### Where your data lives
 
-Everything is saved in your browser's `localStorage` (keys `rupeemate_expenses_v1` and `rupeemate_budget_v1`). There is no server database yet, so data is **not** shared between devices, and clearing site data or using a private window deletes it. Use **Settings → Download backup** regularly.
+Everything is saved in your browser's `localStorage` (keys `rupeemate_expenses_v1` and `rupeemate_budget_v1`). There is no server database yet, so data is **not** shared between devices, and clearing site data or using a private window deletes it. Use **Settings → Download backup** regularly; the dashboard reminds you when you have 10 or more expenses and no backup in the last 30 days.
 
 ### Not built yet
 
 - **Receipts** (attach / scan) needs file storage and OCR. It is left out of the menu until it works; `/receipts` explains why.
 - **Accounts, sync between devices, bill splitting and settlement.** The "Shared with" field is only a note, and amounts are not divided.
-- **Recurring expenses** are labelled but not added automatically.
+- **Recurring expenses** are not added on their own: the dashboard lists the ones that are due, and you log each with one tap.
 
 ---
 
@@ -59,7 +61,7 @@ Everything is saved in your browser's `localStorage` (keys `rupeemate_expenses_v
 - [Phosphor Icons](https://phosphoricons.com/) (duotone category icons)
 - Fonts: [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) by Ek Type (Mumbai) and IBM Plex Sans for numbers, self-hosted by `next/font`
 - Built as a static export (`output: "export"`) for Cloudflare
-- [Vitest](https://vitest.dev/) for unit tests
+- [Vitest](https://vitest.dev/) for unit tests, [Playwright](https://playwright.dev/) for end-to-end tests against the static build
 
 ---
 
@@ -81,9 +83,12 @@ npm start          # preview the static build (out/) locally
 npm run lint       # ESLint
 npm run typecheck  # TypeScript, no emit
 npm test           # unit tests
+npm run test:e2e   # end-to-end tests (run npm run build first)
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and the build on every push to `main` and every pull request.
+The end-to-end tests serve `out/` and drive it in a desktop and a phone-sized browser, using the same sample data as the app: adding, editing, deleting and undoing an expense, quick add, search, paging, the phone menu, the backup reminder, every page rendering without errors or sideways scrolling, and opening offline. They need Playwright's Chromium (`npx playwright install chromium`), or set `PW_CHANNEL=msedge` (or `chrome`) to use a browser you already have.
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, the build and the end-to-end tests on every push to `main` and every pull request.
 
 ---
 
@@ -110,13 +115,19 @@ components/           UI: layout shell, sidebar, bottom bar, toast
   ui/                   design primitives: Button, Card, PageHeader, Stat, Meter, CategoryIcon, ...
   expenses/             expense list, rows and filters
   expense-form/         category picker and advanced fields
+  dashboard/            insights, due-now bills, backup reminder
 lib/
   expenses.ts         types, categories, date maths, aggregation, budget status, parsing, CSV
+  insights.ts         quick-add picks, recurring bills due, budget forecast, biggest change
+  demo.ts             sample data (deterministic, removable)
+  backup.ts           when to remind about backups (+ backup-store.ts for its dates)
   local-store.ts      localStorage store for useSyncExternalStore
   download.ts         browser file download helper
   palette.ts          design tokens as data (contrast-tested)
   support.ts          optional UPI support link
-tests/                unit tests for lib/
+tests/                unit tests for lib/ and config
+e2e/                  Playwright end-to-end tests
+public/sw.js          service worker (offline pages)
 docs/screenshots/     README screenshots
 ```
 
@@ -154,7 +165,7 @@ Backups you restore are checked field by field before anything is saved: amounts
 1. Accounts and a database (PostgreSQL + Prisma) so data syncs across devices
 2. Bill splitting with settlement between friends
 3. Receipt upload and OCR
-4. Recurring transactions that add themselves
+4. Hindi interface
 5. Multi-currency
 
 ---

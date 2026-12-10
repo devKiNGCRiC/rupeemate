@@ -7,7 +7,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { DownloadSimpleIcon, FileArrowDownIcon, HardDrivesIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react/ssr"
+import { DownloadSimpleIcon, FileArrowDownIcon, HardDrivesIcon, SparkleIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react/ssr"
 import Button from "@/components/ui/Button"
 import Card from "@/components/ui/Card"
 import SupportCard from "@/components/SupportCard"
@@ -15,12 +15,13 @@ import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import Toast, { type ToastType } from "@/components/Toast"
 import { downloadTextFile } from "@/lib/download"
+import { downloadBackup } from "@/lib/backup-store"
 import { expensesToCsv, parseBudget, parseExpenses, toDateKey } from "@/lib/expenses"
 
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
 export default function SettingsPage() {
-  const { ready, expenses, budget, importExpenses, saveBudget, clearExpenses, clearBudget } = useAppData()
+  const { ready, expenses, budget, importExpenses, saveBudget, clearExpenses, clearBudget, hasDemo, loadDemo, removeDemo } = useAppData()
   const fileInput = useRef<HTMLInputElement>(null)
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: ToastType } | null>(null)
@@ -37,8 +38,7 @@ export default function SettingsPage() {
   }
 
   const exportBackup = () => {
-    const backup = { app: "rupeemate", version: 1, exportedAt: new Date().toISOString(), expenses, budget }
-    downloadTextFile(`rupeemate-backup-${toDateKey(new Date())}.json`, JSON.stringify(backup, null, 2), "application/json")
+    downloadBackup(expenses, budget)
     notify("Backup downloaded. Keep it somewhere safe.", "success")
   }
 
@@ -97,7 +97,7 @@ export default function SettingsPage() {
         <p className="py-12 text-center text-ink-muted" role="status">Loading…</p>
       ) : (
         <div className="max-w-3xl space-y-4">
-          <Card as="section" aria-labelledby="storage-heading" className="border-good/30 bg-[#F3F8F4]">
+          <Card as="section" aria-labelledby="storage-heading" className="border-good/30 bg-good-wash">
             <div className="flex items-start gap-4">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-good/10 text-good">
                 <HardDrivesIcon size={22} weight="duotone" aria-hidden="true" />
@@ -147,6 +147,27 @@ export default function SettingsPage() {
             <Button variant="secondary" onClick={() => fileInput.current?.click()} className="mt-4">
               <UploadSimpleIcon size={18} aria-hidden="true" />
               Choose backup file
+            </Button>
+          </Card>
+
+          <Card as="section" aria-labelledby="sample-heading">
+            <h2 id="sample-heading" className={h2}>Sample data</h2>
+            <p className={body}>
+              {hasDemo
+                ? "Sample expenses are mixed in with yours. Removing them leaves everything you added yourself."
+                : "Fill the app with six months of example spending to see how every page looks. You can remove it in one tap."}
+            </p>
+            <Button
+              variant="secondary"
+              className="mt-4"
+              onClick={() => {
+                const saved = hasDemo ? removeDemo() : loadDemo()
+                if (!saved) notify("Done, but your browser blocked saving. It will be lost when you close this tab.", "error")
+                else notify(hasDemo ? "Sample data removed" : "Sample data added", "success")
+              }}
+            >
+              <SparkleIcon size={18} aria-hidden="true" />
+              {hasDemo ? "Remove sample data" : "Add sample data"}
             </Button>
           </Card>
 

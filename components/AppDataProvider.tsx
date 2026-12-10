@@ -9,6 +9,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react"
 import { createLocalStore } from "@/lib/local-store"
+import { demoBudget, demoExpenses, isDemoExpense } from "@/lib/demo"
 import {
   applyExpenseUpdate,
   parseBudget,
@@ -43,6 +44,12 @@ interface AppData {
   clearExpenses: () => boolean
   saveBudget: (budget: Budget) => boolean
   clearBudget: () => boolean
+  /** True while any sample expense is present. */
+  hasDemo: boolean
+  /** Add sample expenses (and the sample budget when none is set). */
+  loadDemo: () => boolean
+  /** Remove every sample expense, and the sample budget if it is unchanged. Real entries stay. */
+  removeDemo: () => boolean
 }
 
 const AppDataContext = createContext<AppData | null>(null)
@@ -90,6 +97,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return { added: fresh.length, skipped: incoming.length - fresh.length, saved }
   }, [])
 
+  const loadDemo = useCallback(() => {
+    const known = new Set(currentExpenses().map((e) => e.id))
+    const fresh = demoExpenses().filter((e) => !known.has(e.id))
+    let saved = expenseStore.set(JSON.stringify([...fresh, ...currentExpenses()]))
+    if (parseBudget(budgetStore.getSnapshot()).monthly === 0) saved = budgetStore.set(JSON.stringify(demoBudget)) && saved
+    return saved
+  }, [])
+
+  const removeDemo = useCallback(() => {
+    let saved = expenseStore.set(JSON.stringify(currentExpenses().filter((e) => !isDemoExpense(e))))
+    if (JSON.stringify(parseBudget(budgetStore.getSnapshot())) === JSON.stringify(demoBudget)) saved = budgetStore.set(null) && saved
+    return saved
+  }, [])
+
   const clearExpenses = useCallback(() => expenseStore.set(null), [])
   const saveBudget = useCallback((next: Budget) => budgetStore.set(JSON.stringify(next)), [])
   const clearBudget = useCallback(() => budgetStore.set(null), [])
@@ -107,8 +128,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       clearExpenses,
       saveBudget,
       clearBudget,
+      hasDemo: expenses.some(isDemoExpense),
+      loadDemo,
+      removeDemo,
     }),
-    [rawExpenses, expenses, budget, addExpense, updateExpense, deleteExpense, restoreExpense, importExpenses, clearExpenses, saveBudget, clearBudget],
+    [rawExpenses, expenses, budget, addExpense, updateExpense, deleteExpense, restoreExpense, importExpenses, clearExpenses, saveBudget, clearBudget, loadDemo, removeDemo],
   )
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>

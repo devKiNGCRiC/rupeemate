@@ -8,6 +8,7 @@
 
 import { useMemo, useRef, useState } from "react"
 import ExpenseForm from "@/components/ExpenseForm"
+import { quickPicks } from "@/lib/insights"
 import Toast, { type ToastType } from "@/components/Toast"
 import PageShell from "@/components/PageShell"
 import { useAppData } from "@/components/AppDataProvider"
@@ -32,6 +33,7 @@ interface ToastState {
 
 export default function ExpensesPage() {
   const { ready, expenses, addExpense, updateExpense, deleteExpense, restoreExpense } = useAppData()
+  const picks = quickPicks(expenses)
   const [formMode, setFormMode] = useState<"basic" | "advanced">("basic")
   const [toast, setToast] = useState<ToastState>({ show: false, message: "", type: "success" })
   const [filters, setFilters] = useState<ExpenseFilters>(DEFAULT_FILTERS)
@@ -101,6 +103,7 @@ export default function ExpensesPage() {
             onModeChange={setFormMode}
             editing={editing}
             onCancelEdit={() => setEditingId(null)}
+            quickPicks={picks}
           />
         </div>
 
@@ -117,6 +120,7 @@ export default function ExpensesPage() {
                 />
               )}
               <ExpenseList
+                key={JSON.stringify(filters)}
                 items={shown}
                 totalCount={expenses.length}
                 filtered={activeFilterCount(filters) > 0}

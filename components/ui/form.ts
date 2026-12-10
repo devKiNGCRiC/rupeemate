@@ -9,7 +9,7 @@ export const labelClass = "mb-1.5 flex items-center gap-1.5 text-sm font-semibol
 
 export const inputClass = cn(
   "w-full min-h-12 rounded-[var(--radius-control)] border border-line bg-surface px-3.5 text-base text-ink",
-  "placeholder:text-ink-muted/70 transition-colors duration-150",
+  "placeholder:text-placeholder transition-colors duration-150",
   "hover:border-ink/25 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/25",
   "aria-[invalid=true]:border-danger",
 )

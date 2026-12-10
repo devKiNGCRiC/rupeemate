@@ -46,6 +46,14 @@ describe("palette", () => {
     expect(contrastRatio(p.saffronText, p.saffronWash), "saffronText/wash").toBeGreaterThanOrEqual(4.5)
   })
 
+  it("former hard-coded colours are tokens that pass AA", () => {
+    const p = PALETTE
+    expect(contrastRatio("#FFFFFF", p.dangerHover), "white/dangerHover").toBeGreaterThanOrEqual(4.5)
+    for (const fg of [p.goodOnInk, p.warnOnInk, p.dangerOnInk]) expect(contrastRatio(fg, p.ink), `${fg}/ink`).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(p.inkMuted, p.goodWash), "inkMuted/goodWash").toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(p.placeholder, p.surface), "placeholder/surface").toBeGreaterThanOrEqual(4.5)
+  })
+
   it("category colours pass 3:1 on their tint and on surface", () => {
     for (const [key, { fg, tint }] of Object.entries(CATEGORY_COLORS)) {
       expect(contrastRatio(fg, tint), `${key}/tint`).toBeGreaterThanOrEqual(3)

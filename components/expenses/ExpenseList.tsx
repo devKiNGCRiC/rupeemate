@@ -1,14 +1,23 @@
 /**
  * EXPENSE LIST
  * Total of what is shown, CSV export, and the rows (or an empty state).
+ * Rows come PAGE_SIZE at a time: a year of expenses is over a thousand rows,
+ * too many to render at once on a phone. The total always covers every match.
+ * The parent resets the paging by changing this component's key when the
+ * filters change.
  */
 
+"use client"
+
+import { useState } from "react"
 import { DownloadSimpleIcon, MagnifyingGlassIcon, ReceiptIcon } from "@phosphor-icons/react/ssr"
 import Button from "@/components/ui/Button"
 import Card from "@/components/ui/Card"
 import EmptyState from "@/components/EmptyState"
 import ExpenseRow from "@/components/expenses/ExpenseRow"
 import { formatINR, sumAmounts, type Expense } from "@/lib/expenses"
+
+const PAGE_SIZE = 50
 
 export default function ExpenseList({
   items,
@@ -29,6 +38,8 @@ export default function ExpenseList({
   onExport: () => void
   onClearFilters: () => void
 }) {
+  const [limit, setLimit] = useState(PAGE_SIZE)
+
   if (totalCount === 0) {
     return <EmptyState icon={ReceiptIcon} title="No expenses yet" text="Add your first expense with the form. It is saved only in this browser; nothing is uploaded." />
   }
@@ -61,12 +72,22 @@ export default function ExpenseList({
         </Button>
       </div>
       <ul className="divide-y divide-line" aria-label="Expenses">
-        {items.map((e) => (
+        {items.slice(0, limit).map((e) => (
           <li key={e.id}>
             <ExpenseRow expense={e} editing={editingId === e.id} onEdit={() => onEdit(e.id)} onDelete={() => onDelete(e.id)} />
           </li>
         ))}
       </ul>
+      {items.length > limit && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
+          <p className="text-sm text-ink-muted">
+            Showing <span className="num text-ink">{limit}</span> of <span className="num text-ink">{items.length}</span>
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => setLimit((l) => l + PAGE_SIZE)}>
+            Show {Math.min(PAGE_SIZE, items.length - limit)} more
+          </Button>
+        </div>
+      )}
     </Card>
   )
 }

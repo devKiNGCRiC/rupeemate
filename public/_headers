@@ -13,3 +13,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+
+# The service worker must always be re-checked so a new deploy reaches people.
+/sw.js
+  Cache-Control: no-cache

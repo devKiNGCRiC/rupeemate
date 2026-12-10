@@ -35,6 +35,12 @@
   --color-warn: #c98a00;
   --color-warn-text: #8a5e00;
   --color-danger: #c8102e;
+  --color-danger-hover: #a90d26;
+  --color-good-on-ink: #7fd39a;
+  --color-warn-on-ink: #f2c14e;
+  --color-danger-on-ink: #ff8a9a;
+  --color-good-wash: #f3f8f4;
+  --color-placeholder: #6e7389;
 
   /* Categories, from rupee banknotes */
   --color-cat-food: #b86e00;
