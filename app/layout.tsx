@@ -49,10 +49,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN">
-      <body
-        className={`${anek.variable} ${plex.variable} antialiased`}
-      >
+    // Font variables go on the root element so the :root theme tokens (--font-sans etc.) can resolve them
+    <html lang="en-IN" className={`${anek.variable} ${plex.variable}`}>
+      <body className="antialiased">
         <AppDataProvider>
           {children}
         </AppDataProvider>

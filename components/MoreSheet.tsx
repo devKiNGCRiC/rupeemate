@@ -27,6 +27,20 @@ export default function MoreSheet({ open, onClose }: { open: boolean; onClose: (
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  // The sheet is for phones. If the window widens to the desktop layout while it
+  // is open (rotation, resize), close it so a modal never sits on a page with no
+  // way to see it, which would leave everything behind it inert.
+  useEffect(() => {
+    if (!open) return
+    const wide = window.matchMedia("(min-width: 48rem)")
+    const check = () => {
+      if (wide.matches) onClose()
+    }
+    check()
+    wide.addEventListener("change", check)
+    return () => wide.removeEventListener("change", check)
+  }, [open, onClose])
+
   return (
     <dialog
       ref={ref}
@@ -35,7 +49,7 @@ export default function MoreSheet({ open, onClose }: { open: boolean; onClose: (
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-t border-line bg-paper p-0 text-ink shadow-[0_-8px_30px_rgba(26,35,64,0.18)] backdrop:bg-ink/40 md:hidden"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-t border-line bg-paper p-0 text-ink shadow-[0_-8px_30px_rgba(26,35,64,0.18)] backdrop:bg-ink/40"
     >
       <div className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="mb-2 flex items-center justify-between">

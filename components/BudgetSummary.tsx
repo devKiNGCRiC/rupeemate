@@ -31,7 +31,10 @@ export default function BudgetSummary({ onDark = false, onNavigate }: { onDark?:
           </span>
         )}
       </div>
-      {usage !== null ? (
+      {!ready ? (
+        // Neutral until storage is read, so a saved budget never flashes "not set"
+        <p className={cn("text-sm", muted)} aria-busy="true">Loading…</p>
+      ) : usage !== null ? (
         <>
           <Meter value={usage} status={status} label="Monthly budget used" className={onDark ? "bg-white/10" : undefined} />
           <p className={cn("mt-2 text-sm", muted)}>
@@ -41,7 +44,7 @@ export default function BudgetSummary({ onDark = false, onNavigate }: { onDark?:
       ) : (
         <p className={cn("text-sm", muted)}>
           No budget set yet.{" "}
-          <Link href="/budget" onClick={onNavigate} className={cn("font-semibold underline underline-offset-2", onDark ? "text-saffron" : "text-saffron-text")}>
+          <Link href="/budget" onClick={onNavigate} className={cn("font-semibold underline underline-offset-2", onDark ? "text-on-ink" : "text-saffron-text")}>
             Set one
           </Link>
         </p>

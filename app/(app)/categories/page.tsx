@@ -58,16 +58,16 @@ export default function CategoriesPage() {
 
             return (
               <Card as="li" key={cat.name} className={amount === 0 ? "bg-surface/60" : undefined}>
-                <div className="mb-4 flex items-center gap-3">
+                <div className="mb-4 flex flex-wrap items-center gap-3">
                   <CategoryIcon category={cat.name} size="lg" />
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-display text-lg font-semibold text-ink">{cat.name}</h2>
+                    <h2 className="truncate font-display text-lg font-semibold text-ink">{cat.name}</h2>
                     <p className="text-sm text-ink-muted">
                       {inCategory.length} {inCategory.length === 1 ? "expense" : "expenses"} ·{" "}
                       <span className="num" title="Share of all spending">{Math.round(percent)}%</span>
                     </p>
                   </div>
-                  <p className="num shrink-0 text-2xl text-ink">{formatINR(amount)}</p>
+                  <p className="num min-w-0 max-w-full break-words text-2xl text-ink">{formatINR(amount)}</p>
                 </div>
 
                 <div className="mb-5 h-2 overflow-hidden rounded-full bg-sunken" aria-hidden="true">

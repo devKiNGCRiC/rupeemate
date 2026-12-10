@@ -33,6 +33,19 @@ describe("palette", () => {
     }
   })
 
+  it("interactive states pass AA", () => {
+    const p = PALETTE
+    // Focus ring is a UI part: 3:1 against every light background it sits on
+    for (const bg of [p.paper, p.surface, p.sunken]) expect(contrastRatio(p.focus, bg), `focus/${bg}`).toBeGreaterThanOrEqual(3)
+    // Focus ring on the navy sidebar uses plain saffron
+    expect(contrastRatio(p.saffron, p.ink), "saffron/ink").toBeGreaterThanOrEqual(3)
+    // Primary button text stays readable on hover and press
+    expect(contrastRatio(p.onSaffron, p.saffronHover), "onSaffron/hover").toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(p.onSaffron, p.saffronActive), "onSaffron/active").toBeGreaterThanOrEqual(4.5)
+    // Saffron text links on their hover background
+    expect(contrastRatio(p.saffronText, p.saffronWash), "saffronText/wash").toBeGreaterThanOrEqual(4.5)
+  })
+
   it("category colours pass 3:1 on their tint and on surface", () => {
     for (const [key, { fg, tint }] of Object.entries(CATEGORY_COLORS)) {
       expect(contrastRatio(fg, tint), `${key}/tint`).toBeGreaterThanOrEqual(3)

@@ -25,6 +25,10 @@
   --color-saffron: #e8731c;
   --color-on-saffron: #1a2340;
   --color-saffron-text: #b4500a;
+  --color-saffron-hover: #f0883a;
+  --color-saffron-active: #f39550;
+  --color-saffron-wash: #fdf0e3;
+  --color-focus: #b4500a;
 
   /* Budget status (only for budget status) */
   --color-good: #13803a;
@@ -50,7 +54,7 @@
 
   /* Type */
   --font-sans: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
-  --font-deva: var(--font-anek-deva), var(--font-anek), sans-serif;
+  --font-display: var(--font-anek), ui-sans-serif, system-ui, sans-serif;
   --font-num: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
 
   /* Shape */
@@ -94,7 +98,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-saffron);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -108,6 +112,11 @@
   font-family: var(--font-display);
   font-stretch: 87.5%;
   letter-spacing: -0.01em;
+}
+
+/* Not a theme token: --font-anek-deva exists only inside the marketing layout */
+@utility font-deva {
+  font-family: var(--font-anek-deva), var(--font-anek), sans-serif;
 }
 
 @utility num {

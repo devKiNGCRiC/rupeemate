@@ -20,6 +20,12 @@ export const PALETTE = {
   saffron: "#E8731C",
   onSaffron: "#1A2340",
   saffronText: "#B4500A",
+  /* Interactive states. Hover and press go lighter so the navy label keeps AA. */
+  saffronHover: "#F0883A",
+  saffronActive: "#F39550",
+  saffronWash: "#FDF0E3",
+  /* Focus ring on light backgrounds (saffron itself is only 2.8:1 on paper) */
+  focus: "#B4500A",
   good: "#13803A",
   warn: "#C98A00",
   warnText: "#8A5E00",

@@ -11,7 +11,6 @@ import { FloppyDiskIcon, TrashIcon, WarningCircleIcon } from "@phosphor-icons/re
 import CategoryIcon from "@/components/ui/CategoryIcon"
 import Button from "@/components/ui/Button"
 import Card, { CardTitle } from "@/components/ui/Card"
-import Guilloche from "@/components/ui/Guilloche"
 import Meter from "@/components/ui/Meter"
 import StatusChip from "@/components/ui/StatusChip"
 import { inputClass, labelClass } from "@/components/ui/form"
@@ -134,11 +133,10 @@ function BudgetContent() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="space-y-4">
           {allowance && (
-            <Card className="relative overflow-hidden" padded={false}>
-              <Guilloche className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 text-ink opacity-[0.08] [mask-image:linear-gradient(to_left,black_30%,transparent)]" />
-              <div className="relative p-6">
+            <Card padded={false}>
+              <div className="p-6">
                 <p className="text-sm font-medium text-ink-muted">You can spend</p>
-                <p className="num mt-1 text-5xl text-ink">
+                <p className="num mt-1 break-words text-4xl text-ink sm:text-5xl">
                   {formatINR(Math.floor(allowance.perDay))}
                   <span className="text-xl font-medium text-ink-muted"> a day</span>
                 </p>

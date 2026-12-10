@@ -60,7 +60,7 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
               action.onClick()
               onClose()
             }}
-            className="min-h-9 shrink-0 rounded-lg px-3 text-sm font-bold text-saffron-text hover:bg-sunken"
+            className="min-h-9 shrink-0 rounded-lg px-3 text-sm font-bold text-saffron-text hover:bg-saffron-wash"
           >
             {action.label}
           </button>

@@ -18,7 +18,7 @@ export default function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto bg-ink text-on-ink md:flex">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto bg-ink text-on-ink md:flex [&_:focus-visible]:outline-saffron">
       <Link href="/" className="flex h-16 shrink-0 items-center px-5" aria-label="RupeeMate home">
         <Logo onDark />
       </Link>

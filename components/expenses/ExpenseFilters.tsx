@@ -96,7 +96,7 @@ export default function ExpenseFiltersBar({
           </button>
         ))}
         {count > 0 && (
-          <button type="button" onClick={onClear} className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-saffron-text hover:bg-sunken">
+          <button type="button" onClick={onClear} className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-sm font-semibold text-saffron-text hover:bg-saffron-wash">
             <XIcon size={14} aria-hidden="true" />
             Clear filters
           </button>
