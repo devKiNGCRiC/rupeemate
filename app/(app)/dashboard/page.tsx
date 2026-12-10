@@ -7,25 +7,34 @@
 
 "use client"
 
-import CategoryIcon from "@/components/ui/CategoryIcon"
 import Link from "next/link"
-import { ArrowDownRight, ArrowUpRight, Plus } from "lucide-react"
+import { ArrowDownRightIcon, ArrowUpRightIcon, ChartBarIcon, PlusIcon } from "@phosphor-icons/react/ssr"
 import PageShell from "@/components/PageShell"
-import BarList from "@/components/ui/BarList"
 import { useAppData } from "@/components/AppDataProvider"
+import BarList from "@/components/ui/BarList"
+import { ButtonLink } from "@/components/ui/Button"
+import Card, { CardTitle } from "@/components/ui/Card"
+import CategoryIcon, { categoryColorVar } from "@/components/ui/CategoryIcon"
+import Guilloche from "@/components/ui/Guilloche"
+import Meter from "@/components/ui/Meter"
+import Stat from "@/components/ui/Stat"
+import StatusChip from "@/components/ui/StatusChip"
 import { STATUS_STYLES } from "@/components/ui/status"
+import EmptyState from "@/components/EmptyState"
+import MiniBars from "@/components/charts/MiniBars"
+import ExpenseLine from "@/components/expenses/ExpenseLine"
 import {
   budgetStatus,
+  budgetUsage,
   categoryTotals,
   dailyAllowance,
+  dailyTotals,
   dashboardStats,
-  formatDisplayDate,
   formatINR,
   recentExpenses,
 } from "@/lib/expenses"
 
-const card = "holo-card p-4 sm:p-5 rounded-2xl border border-cyan-400/15"
-const cardLabel = "text-sm font-rajdhani font-semibold text-cyan-100/75"
+const link = "font-semibold text-saffron-text underline-offset-2 hover:underline"
 
 export default function DashboardPage() {
   const { ready, expenses, budget } = useAppData()
@@ -34,156 +43,168 @@ export default function DashboardPage() {
   const stats = dashboardStats(expenses, now)
   const categoryBreakdown = categoryTotals(stats.thisMonthExpenses)
   const recentTransactions = recentExpenses(expenses, 6)
+  const last30 = dailyTotals(expenses, 30, now)
 
   const change = stats.monthChange
   const status = budgetStatus(stats.thisMonth, budget.monthly)
+  const usage = budgetUsage(stats.thisMonth, budget.monthly)
   const allowance = dailyAllowance(stats.thisMonth, budget.monthly, now)
   const monthName = now.toLocaleDateString("en-IN", { month: "long" })
   const day = now.getDate()
+  const compareMax = Math.max(stats.thisMonth, stats.lastMonthToDate, 1)
 
   return (
     <PageShell title="Dashboard" description={ready ? `Your spending in ${monthName} so far` : "Your spending this month so far"}>
       {!ready ? (
-        <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your dashboard…</p>
+        <p className="py-12 text-center text-ink-muted" role="status">Loading your dashboard…</p>
       ) : expenses.length === 0 ? (
-        <div className="max-w-lg mx-auto text-center py-12">
-          <div className="holo-card p-8 sm:p-10 rounded-3xl border border-cyan-400/20">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-cyan-400/10 flex items-center justify-center">
-              <span className="text-4xl" aria-hidden="true">📊</span>
-            </div>
-            <h2 className="text-2xl font-orbitron font-bold neon-text-cyan mb-3">Nothing to show yet</h2>
-            <p className="font-rajdhani text-cyan-100/75 mb-6 leading-relaxed">
-              Add your first expense and your totals, monthly trend and category breakdown will appear here.
-            </p>
-            <Link
-              href="/expenses#add-expense"
-              className="inline-flex items-center gap-2 px-6 min-h-12 rounded-xl bg-cyan-400 text-black font-rajdhani font-bold text-base hover:bg-cyan-300 transition-colors"
-            >
-              <Plus className="w-5 h-5" aria-hidden="true" />
-              Add your first expense
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          icon={ChartBarIcon}
+          title="Nothing to show yet"
+          text="Add your first expense and this page will show what you spent this month, where it went and how much budget is left."
+          action={
+            <ButtonLink href="/expenses#add-expense">
+              <PlusIcon size={20} weight="bold" aria-hidden="true" />
+              Add an expense
+            </ButtonLink>
+          }
+        />
       ) : (
         <>
-          {/* This month leads; the other figures support it */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-            <div className={`${card} col-span-2 border-cyan-400/40`}>
-              <p className={cardLabel}>Spent in {monthName}</p>
-              <p className="mt-1 text-4xl sm:text-5xl num text-white">{formatINR(stats.thisMonth)}</p>
-
-              {change !== null ? (
-                <p className="mt-3 flex items-center gap-1.5 font-rajdhani text-base text-cyan-100/80">
-                  {change > 0
-                    ? <ArrowUpRight className="w-4 h-4 text-amber-400" aria-hidden="true" />
-                    : <ArrowDownRight className="w-4 h-4 text-emerald-400" aria-hidden="true" />}
-                  <span>
-                    <span className={`num ${change > 0 ? "text-amber-400" : "text-emerald-400"}`}>
-                      {Math.abs(Math.round(change))}% {change > 0 ? "more" : "less"}
-                    </span>{" "}
-                    than 1–{day} of last month ({formatINR(stats.lastMonthToDate)})
-                  </span>
-                </p>
-              ) : (
-                <p className="mt-3 font-rajdhani text-base text-cyan-100/70">
-                  Nothing recorded for 1–{day} of last month to compare with.
-                </p>
-              )}
-
-              {budget.monthly > 0 && (
-                <div className="mt-4 pt-4 border-t border-cyan-400/10">
-                  <div className="flex items-baseline justify-between gap-3 font-rajdhani text-base">
-                    <span className={STATUS_STYLES[status].text}>
-                      {status === "over"
-                        ? `${formatINR(stats.thisMonth - budget.monthly)} over your ${formatINR(budget.monthly)} budget`
-                        : `${formatINR(budget.monthly - stats.thisMonth)} left of ${formatINR(budget.monthly)}`}
-                    </span>
-                    {allowance && (
-                      <span className="text-cyan-100/75 shrink-0">
-                        <span className="num text-white">{formatINR(Math.floor(allowance.perDay))}</span>/day
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* This month leads; the other figures support it */}
+            <Card className="relative overflow-hidden sm:col-span-2" padded={false}>
+              <Guilloche className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 text-ink opacity-[0.08] [mask-image:linear-gradient(to_left,black_30%,transparent)]" />
+              <div className="relative p-5 sm:p-6">
+                <Stat
+                  size="xl"
+                  label={`Spent in ${monthName}`}
+                  value={formatINR(stats.thisMonth)}
+                  hint={
+                    change !== null ? (
+                      <span className="flex items-center gap-1.5 text-base">
+                        {change > 0 ? (
+                          <ArrowUpRightIcon size={18} weight="bold" className="text-warn-text" aria-hidden="true" />
+                        ) : (
+                          <ArrowDownRightIcon size={18} weight="bold" className="text-good" aria-hidden="true" />
+                        )}
+                        <span>
+                          <span className={`num ${change > 0 ? "text-warn-text" : "text-good"}`}>
+                            {Math.abs(Math.round(change))}% {change > 0 ? "more" : "less"}
+                          </span>{" "}
+                          than 1–{day} of last month
+                        </span>
                       </span>
-                    )}
-                  </div>
-                  <div className="mt-2 h-2 rounded-full bg-black/40 overflow-hidden" aria-hidden="true">
-                    <div
-                      className={`h-full rounded-full ${STATUS_STYLES[status].bar}`}
-                      style={{ width: `${Math.min(100, (stats.thisMonth / budget.monthly) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-              {budget.monthly === 0 && (
-                <p className="mt-4 pt-4 border-t border-cyan-400/10 font-rajdhani text-base text-cyan-100/70">
-                  <Link href="/budget" className="text-cyan-300 underline underline-offset-2">Set a monthly budget</Link>{" "}
-                  to see what you can still spend each day.
-                </p>
-              )}
-            </div>
+                    ) : (
+                      <span className="text-base">Nothing recorded for 1–{day} of last month to compare with.</span>
+                    )
+                  }
+                />
 
-            <div className={card}>
-              <p className={cardLabel}>Average per day</p>
-              <p className="mt-1 text-2xl sm:text-3xl num text-white">{formatINR(Math.round(stats.avgPerDay))}</p>
-              <p className="mt-2 font-rajdhani text-sm text-cyan-100/65">Over the {day} {day === 1 ? "day" : "days"} of {monthName} so far</p>
-            </div>
+                {usage !== null ? (
+                  <div className="mt-5 border-t border-line pt-4">
+                    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className={`font-medium ${STATUS_STYLES[status].text}`}>
+                        {status === "over"
+                          ? `${formatINR(stats.thisMonth - budget.monthly)} over your ${formatINR(budget.monthly)} budget`
+                          : `${formatINR(budget.monthly - stats.thisMonth)} left of ${formatINR(budget.monthly)}`}
+                      </span>
+                      {allowance ? (
+                        <span className="text-ink-muted">
+                          <span className="num text-ink">{formatINR(Math.floor(allowance.perDay))}</span>/day for {allowance.daysLeft}{" "}
+                          {allowance.daysLeft === 1 ? "day" : "days"}
+                        </span>
+                      ) : (
+                        <StatusChip status={status} />
+                      )}
+                    </div>
+                    <Meter value={usage} status={status} label="Monthly budget used" />
+                  </div>
+                ) : (
+                  <p className="mt-5 border-t border-line pt-4 text-ink-muted">
+                    <Link href="/budget" className={link}>Set a monthly budget</Link> to see what you can still spend each day.
+                  </p>
+                )}
+              </div>
+            </Card>
 
-            <div className={card}>
-              <p className={cardLabel}>Last month</p>
-              <p className="mt-1 text-2xl sm:text-3xl num text-white">{formatINR(stats.lastMonth)}</p>
-              <p className="mt-2 font-rajdhani text-sm text-cyan-100/65">
-                All time: <span className="num text-cyan-50">{formatINR(stats.total)}</span> in {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
+            <Card>
+              <Stat label="Average per day" value={formatINR(Math.round(stats.avgPerDay))} hint={`Over ${day} ${day === 1 ? "day" : "days"} of ${monthName}`} />
+              <MiniBars
+                className="mt-4"
+                values={last30.map((d) => d.amount)}
+                highlightLast
+                label={`Spend per day for the last 30 days; today ${formatINR(last30[29].amount)}`}
+              />
+              <p className="mt-1 flex justify-between text-xs text-ink-muted">
+                <span>30 days ago</span>
+                <span>Today</span>
               </p>
-            </div>
+            </Card>
+
+            <Card>
+              <Stat label="Last month" value={formatINR(stats.lastMonth)} hint={`${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} in total`} />
+              <div className="mt-4 space-y-2 text-sm">
+                {[
+                  { label: `1–${day} ${monthName}`, value: stats.thisMonth, color: "var(--color-saffron)" },
+                  { label: `1–${day} last month`, value: stats.lastMonthToDate, color: "var(--color-ink)" },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <div className="mb-1 flex justify-between gap-2 text-ink-muted">
+                      <span className="truncate">{row.label}</span>
+                      <span className="num text-ink">{formatINR(row.value)}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-sunken" aria-hidden="true">
+                      <div className="h-full rounded-full" style={{ width: `${(row.value / compareMax) * 100}%`, background: row.color }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-            <section className="holo-card p-5 sm:p-6 rounded-2xl border border-cyan-400/15 lg:col-span-2" aria-labelledby="by-category">
-              <div className="flex items-baseline justify-between mb-5">
-                <h2 id="by-category" className="text-lg font-orbitron font-bold text-cyan-100">By category</h2>
-                <span className="text-sm font-rajdhani text-cyan-100/65">{monthName}</span>
-              </div>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
+            <Card as="section" className="lg:col-span-2" aria-labelledby="by-category">
+              <CardTitle id="by-category" action={<span className="text-sm text-ink-muted">{monthName}</span>}>
+                By category
+              </CardTitle>
               {categoryBreakdown.length === 0 ? (
-                <p className="font-rajdhani text-base text-cyan-100/70">No expenses recorded this month yet.</p>
+                <p className="text-ink-muted">No expenses recorded this month yet.</p>
               ) : (
                 <BarList
                   label={`Spending by category in ${monthName}`}
                   items={categoryBreakdown.map((cat) => ({
                     key: cat.name,
-                    label: <span className="inline-flex items-center gap-2"><CategoryIcon category={cat.name} size="sm" />{cat.name}</span>,
+                    label: (
+                      <span className="inline-flex items-center gap-2">
+                        <CategoryIcon category={cat.name} size="sm" />
+                        {cat.name}
+                      </span>
+                    ),
                     valueText: formatINR(cat.amount),
                     shareText: `${Math.round(cat.percent)}%`,
                     percent: cat.percent,
+                    color: categoryColorVar(cat.name),
                   }))}
                 />
               )}
-              <Link href="/categories" className="inline-block mt-5 font-rajdhani text-base text-cyan-300 underline underline-offset-2">
+              <Link href="/categories" className={`mt-5 inline-block ${link}`}>
                 All categories
               </Link>
-            </section>
+            </Card>
 
-            <section className="holo-card p-5 sm:p-6 rounded-2xl border border-cyan-400/15 lg:col-span-3" aria-labelledby="recent">
-              <div className="flex items-baseline justify-between mb-4">
-                <h2 id="recent" className="text-lg font-orbitron font-bold text-cyan-100">Latest expenses</h2>
-                <Link href="/expenses" className="font-rajdhani text-base text-cyan-300 underline underline-offset-2">
-                  See all
-                </Link>
-              </div>
-              <ul className="divide-y divide-cyan-400/10">
+            <Card as="section" className="lg:col-span-3" aria-labelledby="recent">
+              <CardTitle id="recent" action={<Link href="/expenses" className={link}>See all</Link>}>
+                Latest expenses
+              </CardTitle>
+              <ul className="-my-3 divide-y divide-line">
                 {recentTransactions.map((tx) => (
-                  <li key={tx.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <CategoryIcon category={tx.category} />
-                      <div className="min-w-0">
-                        <p className="font-rajdhani text-base text-cyan-50 font-semibold truncate">{tx.description}</p>
-                        <p className="text-sm font-rajdhani text-cyan-100/65">
-                          {tx.category}, {formatDisplayDate(tx.date)}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="text-lg num text-white shrink-0">{formatINR(tx.amount)}</p>
+                  <li key={tx.id}>
+                    <ExpenseLine expense={tx} />
                   </li>
                 ))}
               </ul>
-            </section>
+            </Card>
           </div>
         </>
       )}

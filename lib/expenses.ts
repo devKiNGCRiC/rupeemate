@@ -207,6 +207,17 @@ export function monthlyTotals(expenses: Expense[], count: number, now: Date = ne
   return months.map((month) => ({ month, amount: sumAmounts(expensesInMonth(expenses, month)) }))
 }
 
+/** Spend per local calendar day for the last `days` days, oldest first, ending today. */
+export function dailyTotals(expenses: Expense[], days: number, now: Date = new Date()): { date: string; amount: number }[] {
+  const keys = Array.from({ length: days }, (_, i) => toDateKey(addDays(now, i - days + 1)))
+  const totals = new Map(keys.map((k) => [k, 0]))
+  for (const e of expenses) {
+    const t = totals.get(e.date)
+    if (t !== undefined) totals.set(e.date, t + e.amount)
+  }
+  return keys.map((date) => ({ date, amount: totals.get(date) ?? 0 }))
+}
+
 export interface DashboardStats {
   total: number
   thisMonth: number

@@ -8,6 +8,7 @@ import {
   dailyAllowance,
   categoryTotals,
   csvCell,
+  dailyTotals,
   dashboardStats,
   expensesToCsv,
   formatINR,
@@ -326,5 +327,30 @@ describe("meterPercent", () => {
     expect(meterPercent(1.4)).toBe(100)
     expect(meterPercent(-1)).toBe(0)
     expect(meterPercent(NaN)).toBe(0)
+  })
+})
+
+describe("dailyTotals", () => {
+  const now = new Date(2026, 11, 6)
+  const list = [
+    make({ id: "a", date: "2026-12-06", amount: 100 }),
+    make({ id: "b", date: "2026-12-06", amount: 50 }),
+    make({ id: "c", date: "2026-12-04", amount: 30 }),
+    make({ id: "d", date: "2026-11-01", amount: 999 }),
+  ]
+
+  it("returns one zero-filled entry per day, oldest first, ending today", () => {
+    expect(dailyTotals(list, 3, now)).toEqual([
+      { date: "2026-12-04", amount: 30 },
+      { date: "2026-12-05", amount: 0 },
+      { date: "2026-12-06", amount: 150 },
+    ])
+  })
+
+  it("crosses month boundaries using local dates", () => {
+    const days = dailyTotals(list, 7, new Date(2026, 11, 2))
+    expect(days).toHaveLength(7)
+    expect(days[0].date).toBe("2026-11-26")
+    expect(days.at(-1)?.date).toBe("2026-12-02")
   })
 })
