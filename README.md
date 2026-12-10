@@ -4,7 +4,7 @@
 
 RupeeMate is a learning project by an MCA student, built to practise full-stack development with a real, usable app.
 
-![RupeeMate home page](docs/screenshots/home.png)
+![RupeeMate home page: "Know where every rupee goes." on warm paper with banknote line-work and a sample budget card](docs/screenshots/home.png)
 
 ---
 
@@ -14,14 +14,14 @@ The screenshots below use sample data.
 
 | Dashboard | Expenses |
 | --- | --- |
-| ![Dashboard: this month's spend compared with the same days of last month, budget left per day, category split and latest expenses](docs/screenshots/dashboard.png) | ![Add expense form in Basic mode, with the date already set to today](docs/screenshots/expenses.png) |
+| ![Dashboard: this month's spend against the same days of last month, budget left per day, a 30-day spend chart, categories in banknote colours and latest expenses](docs/screenshots/dashboard.png) | ![Expenses: the add form on the left with the date set to today and category tiles, the searchable list on the right](docs/screenshots/expenses.png) |
 | **Analytics** | **Budget** |
-| ![Analytics: summary figures and a 6-month trend where the current month is marked "so far"](docs/screenshots/analytics.png) | ![Budget: how much can still be spent per day, overall and per-category progress, and the limits form](docs/screenshots/budget.png) |
+| ![Analytics: summary figures and a 6-month trend where the current month is hatched in saffron and marked "so far"](docs/screenshots/analytics.png) | ![Budget: how much can still be spent per day, overall and per-category progress, and the limits form](docs/screenshots/budget.png) |
 | **Categories** | **Settings** |
 | ![Spending per category and sub-category, biggest category first](docs/screenshots/categories.png) | ![Download a spreadsheet or backup file, restore a backup, delete all data](docs/screenshots/settings.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Dashboard on a phone" width="300">
+  <img src="docs/screenshots/mobile.png" alt="Dashboard on a phone, with the bottom bar and its raised add button" width="300">
   <br><em>Mobile layout</em>
 </p>
 
