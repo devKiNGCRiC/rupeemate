@@ -11,6 +11,8 @@ import {
   dailyTotals,
   dashboardStats,
   expensesToCsv,
+  filterExpenses,
+  DEFAULT_FILTERS,
   formatINR,
   isValidDateKey,
   matchesDateFilter,
@@ -352,5 +354,30 @@ describe("dailyTotals", () => {
     expect(days).toHaveLength(7)
     expect(days[0].date).toBe("2026-11-26")
     expect(days.at(-1)?.date).toBe("2026-12-02")
+  })
+})
+
+describe("filterExpenses", () => {
+  const now = new Date(2026, 11, 6)
+  const list = [
+    make({ id: "a", date: "2026-12-06", amount: 100, description: "Coffee", category: "Food", paymentMethod: "UPI", tags: ["office"] }),
+    make({ id: "b", date: "2026-12-01", amount: 900, description: "Metro", category: "Transport", paymentMethod: "Card" }),
+    make({ id: "c", date: "2026-10-01", amount: 50, description: "Tea", category: "Food", notes: "with Ravi" }),
+  ]
+  const ids = (xs: Expense[]) => xs.map((x) => x.id)
+
+  it("returns everything newest first with the default filters", () => {
+    expect(ids(filterExpenses(list, DEFAULT_FILTERS, now))).toEqual(["a", "b", "c"])
+  })
+
+  it("searches description, tags and notes, ignoring case", () => {
+    expect(ids(filterExpenses(list, { ...DEFAULT_FILTERS, query: "OFFICE" }, now))).toEqual(["a"])
+    expect(ids(filterExpenses(list, { ...DEFAULT_FILTERS, query: "ravi" }, now))).toEqual(["c"])
+  })
+
+  it("filters by category, payment method and date, and sorts by amount", () => {
+    expect(ids(filterExpenses(list, { ...DEFAULT_FILTERS, categories: ["Food"], sort: "amount-asc" }, now))).toEqual(["c", "a"])
+    expect(ids(filterExpenses(list, { ...DEFAULT_FILTERS, payments: ["Card"] }, now))).toEqual(["b"])
+    expect(ids(filterExpenses(list, { ...DEFAULT_FILTERS, date: "week" }, now))).toEqual(["a", "b"])
   })
 })

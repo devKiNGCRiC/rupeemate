@@ -153,6 +153,63 @@ export function matchesDateFilter(
   }
 }
 
+export type SortBy = "date-desc" | "date-asc" | "amount-desc" | "amount-asc"
+
+export interface ExpenseFilters {
+  query: string
+  categories: string[]
+  payments: string[]
+  date: DateFilter
+  range: { start: string; end: string }
+  sort: SortBy
+}
+
+export const DEFAULT_FILTERS: ExpenseFilters = {
+  query: "",
+  categories: [],
+  payments: [],
+  date: "all",
+  range: { start: "", end: "" },
+  sort: "date-desc",
+}
+
+/** Search, filter and sort the expenses list (the Expenses page). */
+export function filterExpenses(expenses: Expense[], f: ExpenseFilters, now: Date = new Date()): Expense[] {
+  const q = f.query.trim().toLowerCase()
+  const out = expenses.filter((e) => {
+    if (
+      q &&
+      !(
+        e.description.toLowerCase().includes(q) ||
+        e.category.toLowerCase().includes(q) ||
+        e.subCategory?.toLowerCase().includes(q) ||
+        e.tags?.some((t) => t.toLowerCase().includes(q)) ||
+        e.location?.toLowerCase().includes(q) ||
+        e.notes?.toLowerCase().includes(q)
+      )
+    )
+      return false
+    if (f.categories.length > 0 && !f.categories.includes(e.category)) return false
+    if (f.payments.length > 0 && !(e.paymentMethod && f.payments.includes(e.paymentMethod))) return false
+    return matchesDateFilter(e, f.date, f.range, now)
+  })
+  // Dates are YYYY-MM-DD, so string comparison is chronological
+  const when = (e: Expense) => `${e.date}${e.time ?? ""}`
+  out.sort((a, b) => {
+    switch (f.sort) {
+      case "date-asc":
+        return when(a).localeCompare(when(b))
+      case "amount-desc":
+        return b.amount - a.amount
+      case "amount-asc":
+        return a.amount - b.amount
+      default:
+        return when(b).localeCompare(when(a))
+    }
+  })
+  return out
+}
+
 export function sumAmounts(expenses: Expense[]): number {
   return expenses.reduce((sum, e) => sum + e.amount, 0)
 }
