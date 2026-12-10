@@ -1,0 +1,15 @@
+# Security headers for Cloudflare (Pages or Workers static assets).
+# The app is a static export, so next.config.ts headers() does not apply;
+# this file is the single source. tests/headers.test.ts checks it.
+#
+# CSP has no nonces because the pages are static. 'unsafe-inline' is needed
+# for Next.js's inline bootstrap scripts. default-src 'self' (which covers
+# connect-src) stops injected code from sending expense data anywhere else.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
