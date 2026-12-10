@@ -5,7 +5,9 @@
 
 "use client"
 
-import CategoryIcon from "@/components/ui/CategoryIcon"
+import CategoryIcon, { categoryColorVar } from "@/components/ui/CategoryIcon"
+import Card from "@/components/ui/Card"
+import BarList from "@/components/ui/BarList"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import EmptyState from "@/components/EmptyState"
@@ -33,7 +35,7 @@ export default function CategoriesPage() {
   return (
     <PageShell title="Categories" description="Your spending grouped by category and sub-category">
       {!ready ? (
-        <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your categories…</p>
+        <p className="py-12 text-center text-ink-muted" role="status">Loading your categories…</p>
       ) : expenses.length === 0 ? (
         <EmptyState
           icon={TagIcon}
@@ -42,7 +44,7 @@ export default function CategoriesPage() {
           text="Add expenses and each category will show how much you spent and on what."
         />
       ) : (
-        <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map(({ cat, inCategory, amount }) => {
             const percent = total > 0 ? (amount / total) * 100 : 0
 
@@ -55,38 +57,38 @@ export default function CategoriesPage() {
             const subs = [...subMap.entries()].sort((a, b) => b[1] - a[1])
 
             return (
-              <li key={cat.name} className={`holo-card p-5 rounded-2xl border border-cyan-400/15 ${amount === 0 ? "opacity-70" : ""}`}>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <CategoryIcon category={cat.name} size="lg" />
-                    <div className="min-w-0">
-                      <h2 className="font-orbitron text-base font-bold text-cyan-100">{cat.name}</h2>
-                      <p className="font-rajdhani text-sm text-cyan-100/65">
-                        {inCategory.length} {inCategory.length === 1 ? "expense" : "expenses"}
-                      </p>
-                    </div>
+              <Card as="li" key={cat.name} className={amount === 0 ? "bg-surface/60" : undefined}>
+                <div className="mb-4 flex items-center gap-3">
+                  <CategoryIcon category={cat.name} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-display text-lg font-semibold text-ink">{cat.name}</h2>
+                    <p className="text-sm text-ink-muted">
+                      {inCategory.length} {inCategory.length === 1 ? "expense" : "expenses"} ·{" "}
+                      <span className="num" title="Share of all spending">{Math.round(percent)}%</span>
+                    </p>
                   </div>
-                  <p className="num text-2xl text-white shrink-0">{formatINR(amount)}</p>
+                  <p className="num shrink-0 text-2xl text-ink">{formatINR(amount)}</p>
                 </div>
 
-                <div className="h-2 bg-black/40 rounded-full overflow-hidden mb-1.5" aria-hidden="true">
-                  <div className="h-full rounded-full bg-cyan-400" style={{ width: `${percent}%` }} />
+                <div className="mb-5 h-2 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
+                  <div className="h-full rounded-full" style={{ width: `${percent}%`, background: categoryColorVar(cat.name) }} />
                 </div>
-                <p className="font-rajdhani text-sm text-cyan-100/65 mb-4"><span className="num text-cyan-50">{Math.round(percent)}%</span> of all spending</p>
 
                 {subs.length > 0 ? (
-                  <ul className="space-y-1.5">
-                    {subs.map(([name, value]) => (
-                      <li key={name} className="flex items-center justify-between font-rajdhani text-base">
-                        <span className="text-cyan-100/80">{name}</span>
-                        <span className="num text-cyan-50">{formatINR(value)}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <BarList
+                    label={`${cat.name} by sub-category`}
+                    items={subs.map(([name, value]) => ({
+                      key: name,
+                      label: <span className="text-sm text-ink-muted">{name}</span>,
+                      valueText: formatINR(value),
+                      percent: amount > 0 ? (value / amount) * 100 : 0,
+                      color: categoryColorVar(cat.name),
+                    }))}
+                  />
                 ) : (
-                  <p className="font-rajdhani text-base text-cyan-100/65">Nothing spent here yet.</p>
+                  <p className="text-ink-muted">Nothing spent here yet.</p>
                 )}
-              </li>
+              </Card>
             )
           })}
         </ul>
