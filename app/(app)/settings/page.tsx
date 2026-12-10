@@ -89,7 +89,7 @@ export default function SettingsPage() {
     "flex items-center justify-center gap-2 px-5 min-h-12 rounded-xl font-rajdhani font-semibold text-base border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
 
   return (
-    <PageShell title="SETTINGS" subtitle="Back up, restore and manage the data saved in this browser">
+    <PageShell title="Settings" description="Back up, restore and manage the data saved in this browser">
       {!ready ? (
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading…</p>
       ) : (

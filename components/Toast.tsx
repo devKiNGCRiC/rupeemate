@@ -1,12 +1,14 @@
-/**
- * TOAST NOTIFICATION COMPONENT
- * Success/Error/Info notifications with auto-dismiss
- */
-
 "use client"
 
+/**
+ * TOAST
+ * Short confirmation with an optional action (e.g. Undo). Auto-dismisses.
+ * Phones: above the bottom bar. Desktop: top right.
+ */
+
 import { useEffect, useRef } from "react"
-import { CheckCircle, XCircle, Info, X } from "lucide-react"
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react/ssr"
+import { cn } from "@/lib/utils"
 
 export type ToastType = "success" | "error" | "info"
 
@@ -19,31 +21,10 @@ interface ToastProps {
   action?: { label: string; onClick: () => void }
 }
 
-const icons = {
-  success: CheckCircle,
-  error: XCircle,
-  info: Info,
-}
-
-const colors = {
-  success: {
-    bg: "bg-emerald-950/80",
-    border: "border-emerald-400/40",
-    text: "text-emerald-200",
-    glow: "shadow-lg shadow-black/40",
-  },
-  error: {
-    bg: "bg-rose-950/80",
-    border: "border-rose-400/40",
-    text: "text-rose-100",
-    glow: "shadow-lg shadow-black/40",
-  },
-  info: {
-    bg: "bg-slate-950/85",
-    border: "border-cyan-400/40",
-    text: "text-cyan-50",
-    glow: "shadow-lg shadow-black/40",
-  },
+const STYLE = {
+  success: { icon: CheckCircleIcon, bar: "bg-good", tone: "text-good" },
+  error: { icon: WarningCircleIcon, bar: "bg-danger", tone: "text-danger" },
+  info: { icon: InfoIcon, bar: "bg-ink", tone: "text-ink" },
 }
 
 export default function Toast({ message, type, onClose, duration = 3000, action }: ToastProps) {
@@ -60,21 +41,18 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
     return () => clearTimeout(timer)
   }, [duration, message, type])
 
-  const Icon = icons[type]
-  const colorScheme = colors[type]
+  const s = STYLE[type]
+  const Icon = s.icon
 
   return (
     <div
-      className="fixed top-20 right-4 z-200 max-w-sm w-full animate-slide-in-right"
+      className="fixed inset-x-4 bottom-24 z-[200] animate-toast-in md:inset-x-auto md:bottom-auto md:right-6 md:top-20 md:w-96"
       role={type === "error" ? "alert" : "status"}
     >
-      <div
-        className={`${colorScheme.bg} ${colorScheme.border} ${colorScheme.glow} backdrop-blur-xl border rounded-2xl p-4 flex items-start gap-3`}
-      >
-        <Icon className={`w-5 h-5 ${colorScheme.text} shrink-0 mt-0.5`} />
-        <p className={`font-rajdhani text-base ${colorScheme.text} flex-1 leading-relaxed`}>
-          {message}
-        </p>
+      <div className="relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface py-3 pl-5 pr-2 shadow-[0_8px_24px_rgba(26,35,64,0.14)]">
+        <span className={cn("absolute inset-y-0 left-0 w-1", s.bar)} aria-hidden="true" />
+        <Icon size={20} weight="fill" className={cn("shrink-0", s.tone)} aria-hidden="true" />
+        <p className="flex-1 text-base leading-snug text-ink">{message}</p>
         {action && (
           <button
             type="button"
@@ -82,7 +60,7 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
               action.onClick()
               onClose()
             }}
-            className="px-3 min-h-9 rounded-lg bg-cyan-400 text-black font-rajdhani font-bold text-sm hover:bg-cyan-300 transition-colors cursor-pointer shrink-0"
+            className="min-h-9 shrink-0 rounded-lg px-3 text-sm font-bold text-saffron-text hover:bg-sunken"
           >
             {action.label}
           </button>
@@ -90,10 +68,10 @@ export default function Toast({ message, type, onClose, duration = 3000, action 
         <button
           type="button"
           onClick={onClose}
-          className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-sunken hover:text-ink"
           aria-label="Close notification"
         >
-          <X className={`w-4 h-4 ${colorScheme.text}`} />
+          <XIcon size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

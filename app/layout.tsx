@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Anek_Latin, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { AppDataProvider } from "@/components/AppDataProvider";
-import AppLayout from "@/components/AppLayout";
 
 // Anek Latin (Ek Type, Mumbai): variable width, condensed for headings.
 const anek = Anek_Latin({
@@ -55,7 +54,7 @@ export default function RootLayout({
         className={`${anek.variable} ${plex.variable} antialiased`}
       >
         <AppDataProvider>
-          <AppLayout>{children}</AppLayout>
+          {children}
         </AppDataProvider>
       </body>
     </html>

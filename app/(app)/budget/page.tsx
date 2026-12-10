@@ -29,7 +29,7 @@ export default function BudgetPage() {
   const { ready } = useAppData()
 
   return (
-    <PageShell title="BUDGET" subtitle="Set monthly limits and see how you are tracking this month">
+    <PageShell title="Budget" description="Set monthly limits and see how you are tracking this month">
       {ready ? (
         <BudgetContent />
       ) : (

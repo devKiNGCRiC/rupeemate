@@ -31,7 +31,7 @@ export default function CategoriesPage() {
   }).sort((a, b) => b.amount - a.amount)
 
   return (
-    <PageShell title="CATEGORIES" subtitle="Your spending grouped by category and sub-category">
+    <PageShell title="Categories" description="Your spending grouped by category and sub-category">
       {!ready ? (
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your categories…</p>
       ) : expenses.length === 0 ? (

@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Privacy" }
 
 export default function PrivacyPage() {
   return (
-    <PageShell title="PRIVACY" subtitle="What RupeeMate does with your data">
+    <PageShell title="Privacy" description="What RupeeMate does with your data">
       <div className="max-w-3xl holo-card p-6 sm:p-8 rounded-2xl border border-cyan-400/20 space-y-6 font-rajdhani text-cyan-100/80 leading-relaxed">
         <section>
           <h2 className="font-orbitron text-base font-bold text-cyan-100 mb-2">Your expenses stay on your device</h2>

@@ -36,10 +36,10 @@ function Bar() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-1 bg-cyan-400/20 z-100 pointer-events-none"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5"
     >
       <div
-        className="h-full bg-linear-to-r from-cyan-400 via-pink-400 to-purple-400 shadow-lg shadow-cyan-400/50 transition-all duration-300 ease-out"
+        className="h-full bg-saffron transition-[width] duration-300 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

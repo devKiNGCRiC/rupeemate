@@ -42,7 +42,7 @@ export default function DashboardPage() {
   const day = now.getDate()
 
   return (
-    <PageShell title="DASHBOARD" subtitle={ready ? `Your spending in ${monthName} so far` : "Your spending this month so far"}>
+    <PageShell title="Dashboard" description={ready ? `Your spending in ${monthName} so far` : "Your spending this month so far"}>
       {!ready ? (
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your dashboard…</p>
       ) : expenses.length === 0 ? (

@@ -26,7 +26,7 @@ export default function AnalyticsPage() {
   const { ready, expenses } = useAppData()
 
   return (
-    <PageShell title="ANALYTICS" subtitle="Where your money goes, and how it changes over time">
+    <PageShell title="Analytics" description="Where your money goes, and how it changes over time">
       {!ready ? (
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your analytics…</p>
       ) : expenses.length === 0 ? (

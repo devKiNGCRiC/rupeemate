@@ -203,9 +203,9 @@ export default function ExpensesPage() {
 
   return (
     <PageShell
-      title="EXPENSES"
-      subtitle="Add what you spent, then search and edit it below"
-      aside={
+      title="Expenses"
+      description="Add what you spent, then search and edit it below"
+      action={
         <div className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl bg-black/40 border border-cyan-400/15">
           <HardDrive className="w-4 h-4 text-cyan-300" aria-hidden="true" />
           <span className="text-sm font-rajdhani text-cyan-100/75">Saved in this browser</span>

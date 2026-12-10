@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Receipts" }
 
 export default function ReceiptsPage() {
   return (
-    <PageShell title="RECEIPTS" subtitle="Attaching and scanning receipts">
+    <PageShell title="Receipts" description="Attaching and scanning receipts">
       <div className="max-w-2xl mx-auto text-center">
         <div className="holo-card p-10 rounded-2xl border border-cyan-400/20">
           <Receipt className="w-16 h-16 neon-text-cyan mx-auto mb-6" aria-hidden="true" />
