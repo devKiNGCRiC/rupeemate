@@ -7,7 +7,10 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Download, FileJson, HardDrive, Trash2, Upload } from "lucide-react"
+import { DownloadSimpleIcon, FileArrowDownIcon, HardDrivesIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react/ssr"
+import Button from "@/components/ui/Button"
+import Card from "@/components/ui/Card"
+import SupportCard from "@/components/SupportCard"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import Toast, { type ToastType } from "@/components/Toast"
@@ -85,62 +88,50 @@ export default function SettingsPage() {
     notify("All data deleted from this browser.", "info")
   }
 
-  const actionButton =
-    "flex items-center justify-center gap-2 px-5 min-h-12 rounded-xl font-rajdhani font-semibold text-base border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+  const h2 = "font-display text-lg font-semibold text-ink"
+  const body = "mt-1 text-ink-muted"
 
   return (
     <PageShell title="Settings" description="Back up, restore and manage the data saved in this browser">
       {!ready ? (
-        <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading…</p>
+        <p className="py-12 text-center text-ink-muted" role="status">Loading…</p>
       ) : (
-        <div className="max-w-3xl space-y-6">
-          <section className="holo-card p-6 rounded-2xl border border-cyan-400/20" aria-labelledby="storage-heading">
+        <div className="max-w-3xl space-y-4">
+          <Card as="section" aria-labelledby="storage-heading" className="border-good/30 bg-[#F3F8F4]">
             <div className="flex items-start gap-4">
-              <div className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
-                <HardDrive className="w-5 h-5 neon-text-cyan" />
-              </div>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-good/10 text-good">
+                <HardDrivesIcon size={22} weight="duotone" aria-hidden="true" />
+              </span>
               <div>
-                <h2 id="storage-heading" className="text-lg font-orbitron font-bold neon-text-cyan mb-2">Where your data lives</h2>
-                <p className="font-rajdhani text-base text-cyan-100/75 leading-relaxed">
-                  RupeeMate has no accounts and no server database. Your {expenses.length} expense{expenses.length === 1 ? "" : "s"}
+                <h2 id="storage-heading" className={h2}>Where your data lives</h2>
+                <p className={`${body} leading-relaxed`}>
+                  RupeeMate has no accounts and no server database. Your <span className="num text-ink">{expenses.length}</span> expense{expenses.length === 1 ? "" : "s"}
                   {hasBudget ? " and your budget are" : " are"} saved only in this browser on this device.
                   Clearing site data, using a private window or switching browsers will lose them,
                   so download a backup now and then.
                 </p>
               </div>
             </div>
-          </section>
+          </Card>
 
-          <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="export-heading">
-            <h2 id="export-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-2">Download your data</h2>
-            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
-              A spreadsheet to read in Excel or Google Sheets, or a backup file to restore into RupeeMate later.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={exportCsv}
-                disabled={expenses.length === 0}
-                className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                Spreadsheet (.csv)
-              </button>
-              <button
-                type="button"
-                onClick={exportBackup}
-                disabled={empty}
-                className={`${actionButton} bg-cyan-400 border-cyan-400 text-black font-bold hover:bg-cyan-300`}
-              >
-                <FileJson className="w-4 h-4" aria-hidden="true" />
+          <Card as="section" aria-labelledby="export-heading">
+            <h2 id="export-heading" className={h2}>Download your data</h2>
+            <p className={body}>A spreadsheet to read in Excel or Google Sheets, or a backup file to restore into RupeeMate later.</p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <Button onClick={exportBackup} disabled={empty}>
+                <FileArrowDownIcon size={18} aria-hidden="true" />
                 Backup file (.json)
-              </button>
+              </Button>
+              <Button variant="secondary" onClick={exportCsv} disabled={expenses.length === 0}>
+                <DownloadSimpleIcon size={18} aria-hidden="true" />
+                Spreadsheet (.csv)
+              </Button>
             </div>
-          </section>
+          </Card>
 
-          <section className="holo-card p-6 rounded-2xl border border-cyan-400/15" aria-labelledby="import-heading">
-            <h2 id="import-heading" className="text-lg font-orbitron font-bold text-cyan-100 mb-2">Restore from a backup</h2>
-            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
+          <Card as="section" aria-labelledby="import-heading">
+            <h2 id="import-heading" className={h2}>Restore from a backup</h2>
+            <p className={body}>
               Choose a RupeeMate backup (.json). Expenses are added to what you already have and duplicates are skipped.
               If the backup includes a budget, it replaces your current one.
             </p>
@@ -153,51 +144,36 @@ export default function SettingsPage() {
               aria-label="Choose backup file"
               tabIndex={-1}
             />
-            <button
-              type="button"
-              onClick={() => fileInput.current?.click()}
-              className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
-            >
-              <Upload className="w-4 h-4" aria-hidden="true" />
+            <Button variant="secondary" onClick={() => fileInput.current?.click()} className="mt-4">
+              <UploadSimpleIcon size={18} aria-hidden="true" />
               Choose backup file
-            </button>
-          </section>
+            </Button>
+          </Card>
 
-          <section className="holo-card p-6 rounded-2xl border border-rose-400/30" aria-labelledby="danger-heading">
-            <h2 id="danger-heading" className="text-lg font-orbitron font-bold text-rose-300 mb-2">Delete all data</h2>
-            <p className="font-rajdhani text-base text-cyan-100/75 mb-4">
+          <SupportCard onCopied={(ok) => notify(ok ? "UPI ID copied" : "Could not copy. Select the ID and copy it yourself.", ok ? "success" : "error")} />
+
+          <Card as="section" aria-labelledby="danger-heading" className="border-danger/30">
+            <h2 id="danger-heading" className="font-display text-lg font-semibold text-danger">Delete all data</h2>
+            <p className={body}>
               Permanently removes every expense and your budget from this browser. This cannot be undone, so download a backup first.
             </p>
             {confirmingClear ? (
-              <div className="flex flex-col sm:flex-row gap-3" role="alertdialog" aria-label="Confirm delete all data">
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  className={`${actionButton} bg-rose-500 border-rose-500 text-white font-bold hover:bg-rose-600`}
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row" role="alertdialog" aria-label="Confirm delete all data">
+                <Button variant="danger" onClick={handleClear}>
+                  <TrashIcon size={18} aria-hidden="true" />
                   Yes, delete everything
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmingClear(false)}
-                  className={`${actionButton} bg-black/40 border-cyan-400/30 text-cyan-100 hover:bg-cyan-400/10`}
-                >
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmingClear(false)}>
                   Keep my data
-                </button>
+                </Button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setConfirmingClear(true)}
-                disabled={empty}
-                className={`${actionButton} bg-black/40 border-rose-400/40 text-rose-200 hover:bg-rose-500/10`}
-              >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <Button variant="secondary" onClick={() => setConfirmingClear(true)} disabled={empty} className="mt-4 text-danger hover:border-danger/40">
+                <TrashIcon size={18} aria-hidden="true" />
                 Delete all data
-              </button>
+              </Button>
             )}
-          </section>
+          </Card>
         </div>
       )}
 

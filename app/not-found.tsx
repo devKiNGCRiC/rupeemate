@@ -1,26 +1,33 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Compass } from "lucide-react"
+import { CompassIcon } from "@phosphor-icons/react/ssr"
+import EmptyState from "@/components/EmptyState"
+import Logo from "@/components/ui/Logo"
+import { ButtonLink } from "@/components/ui/Button"
 
 export const metadata: Metadata = { title: "Page not found" }
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] px-6 text-center">
-      <div className="holo-card p-10 rounded-3xl border border-cyan-400/20 max-w-lg">
-        <Compass className="w-14 h-14 neon-text-cyan mx-auto mb-6" aria-hidden="true" />
-        <h1 className="text-5xl font-bungee holographic mb-3">404</h1>
-        <p className="text-xl font-orbitron font-bold neon-text-cyan mb-3">Page not found</p>
-        <p className="font-rajdhani text-cyan-100/70 mb-6">
-          That page does not exist or has moved.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-6 min-h-12 rounded-xl bg-cyan-400 text-black font-rajdhani font-bold text-base hover:bg-cyan-300 transition-colors"
-        >
-          Go home
-        </Link>
-      </div>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6 lg:px-8">
+          <Link href="/" aria-label="RupeeMate home">
+            <Logo />
+          </Link>
+        </div>
+      </header>
+      <main id="main-content" className="flex flex-1 items-center justify-center px-6">
+        <div>
+          <p className="num text-center text-6xl text-line" aria-hidden="true">404</p>
+          <EmptyState
+            icon={CompassIcon}
+            title="Page not found"
+            text="That page does not exist or has moved."
+            action={<ButtonLink href="/dashboard">Go to dashboard</ButtonLink>}
+          />
+        </div>
+      </main>
     </div>
   )
 }
