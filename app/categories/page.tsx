@@ -5,6 +5,7 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import EmptyState from "@/components/EmptyState"
@@ -54,7 +55,7 @@ export default function CategoriesPage() {
               <li key={cat.name} className={`holo-card p-5 rounded-2xl border border-cyan-400/15 ${amount === 0 ? "opacity-70" : ""}`}>
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-11 h-11 rounded-xl bg-cyan-400/10 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">{cat.icon}</span>
+                    <CategoryIcon category={cat.name} size="lg" />
                     <div className="min-w-0">
                       <h2 className="font-orbitron text-base font-bold text-cyan-100">{cat.name}</h2>
                       <p className="font-rajdhani text-sm text-cyan-100/65">

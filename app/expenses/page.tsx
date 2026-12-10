@@ -11,6 +11,7 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useState, useMemo, useRef } from "react"
 import ExpenseForm from "@/components/ExpenseForm"
 import Toast, { ToastType } from "@/components/Toast"
@@ -20,7 +21,6 @@ import { downloadTextFile } from "@/lib/download"
 import {
   CATEGORIES,
   PAYMENT_METHODS,
-  categoryMeta,
   expensesToCsv,
   formatDisplayDate,
   formatINR,
@@ -350,7 +350,7 @@ export default function ExpensesPage() {
                             }}
                             className={filterChipClass(selectedCategories.includes(cat.name))}
                           >
-                            {cat.icon} {cat.name}
+                            {cat.name}
                           </button>
                         ))}
                       </div>
@@ -527,9 +527,7 @@ export default function ExpensesPage() {
                 <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
                   {/* Left: Category Icon & Info */}
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-cyan-400/10 flex items-center justify-center shrink-0">
-                      <span className="text-2xl" aria-hidden="true">{categoryMeta(expense.category).icon}</span>
-                    </div>
+                    <CategoryIcon category={expense.category} size="lg" />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="px-2 py-0.5 rounded-md bg-cyan-400/10 text-xs font-rajdhani font-semibold text-cyan-200">

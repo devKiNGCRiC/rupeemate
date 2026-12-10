@@ -7,6 +7,7 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import Link from "next/link"
 import { ArrowDownRight, ArrowUpRight, Plus } from "lucide-react"
 import PageShell from "@/components/PageShell"
@@ -15,7 +16,6 @@ import { useAppData } from "@/components/AppDataProvider"
 import { STATUS_STYLES } from "@/components/ui/status"
 import {
   budgetStatus,
-  categoryMeta,
   categoryTotals,
   dailyAllowance,
   dashboardStats,
@@ -148,7 +148,7 @@ export default function DashboardPage() {
                   label={`Spending by category in ${monthName}`}
                   items={categoryBreakdown.map((cat) => ({
                     key: cat.name,
-                    label: `${categoryMeta(cat.name).icon} ${cat.name}`,
+                    label: <span className="inline-flex items-center gap-2"><CategoryIcon category={cat.name} size="sm" />{cat.name}</span>,
                     valueText: formatINR(cat.amount),
                     shareText: `${Math.round(cat.percent)}%`,
                     percent: cat.percent,
@@ -171,9 +171,7 @@ export default function DashboardPage() {
                 {recentTransactions.map((tx) => (
                   <li key={tx.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg bg-cyan-400/10 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
-                        {categoryMeta(tx.category).icon}
-                      </div>
+                      <CategoryIcon category={tx.category} />
                       <div className="min-w-0">
                         <p className="font-rajdhani text-base text-cyan-50 font-semibold truncate">{tx.description}</p>
                         <p className="text-sm font-rajdhani text-cyan-100/65">

@@ -4,6 +4,8 @@
  * Nothing in here touches the DOM or storage, so it is easy to unit test.
  */
 
+import type { CategoryColorKey } from "./palette"
+
 export interface ExpenseData {
   amount: number
   category: string
@@ -31,23 +33,21 @@ export interface Budget {
   categories: Record<string, number>
 }
 
-export type NeonColor = "cyan" | "pink" | "purple" | "yellow" | "green"
-
 export interface CategoryDef {
   name: string
-  icon: string
-  color: NeonColor
+  /** Key into the category colour tokens (lib/palette.ts). Icons live in components/ui/CategoryIcon. */
+  colorKey: CategoryColorKey
   subCategories: string[]
 }
 
 export const CATEGORIES: CategoryDef[] = [
-  { name: "Food", icon: "🍔", color: "cyan", subCategories: ["Restaurant", "Groceries", "Delivery", "Coffee", "Snacks"] },
-  { name: "Transport", icon: "🚗", color: "pink", subCategories: ["Fuel", "Uber/Ola", "Metro", "Bus", "Parking"] },
-  { name: "Entertainment", icon: "🎮", color: "purple", subCategories: ["Movies", "Games", "Streaming", "Events", "Sports"] },
-  { name: "Shopping", icon: "🛍️", color: "yellow", subCategories: ["Clothes", "Electronics", "Home", "Gifts", "Online"] },
-  { name: "Bills", icon: "💡", color: "green", subCategories: ["Electricity", "Water", "Internet", "Phone", "Rent"] },
-  { name: "Health", icon: "⚕️", color: "cyan", subCategories: ["Medicine", "Doctor", "Gym", "Insurance", "Wellness"] },
-  { name: "Other", icon: "📦", color: "pink", subCategories: ["Education", "Personal", "Investment", "Donation", "Misc"] },
+  { name: "Food", colorKey: "food", subCategories: ["Restaurant", "Groceries", "Delivery", "Coffee", "Snacks"] },
+  { name: "Transport", colorKey: "transport", subCategories: ["Fuel", "Uber/Ola", "Metro", "Bus", "Parking"] },
+  { name: "Entertainment", colorKey: "entertainment", subCategories: ["Movies", "Games", "Streaming", "Events", "Sports"] },
+  { name: "Shopping", colorKey: "shopping", subCategories: ["Clothes", "Electronics", "Home", "Gifts", "Online"] },
+  { name: "Bills", colorKey: "bills", subCategories: ["Electricity", "Water", "Internet", "Phone", "Rent"] },
+  { name: "Health", colorKey: "health", subCategories: ["Medicine", "Doctor", "Gym", "Insurance", "Wellness"] },
+  { name: "Other", colorKey: "other", subCategories: ["Education", "Personal", "Investment", "Donation", "Misc"] },
 ]
 
 export const PAYMENT_METHODS = ["Cash", "UPI", "Card", "Net Banking"] as const
@@ -61,14 +61,6 @@ export const RECURRING_OPTIONS = [
 
 /** Highest amount accepted by the form; guards against typos like an extra zero run. */
 export const MAX_AMOUNT = 100_000_000
-
-export const NEON_GRADIENTS: Record<NeonColor, string> = {
-  cyan: "linear-gradient(90deg, rgba(0,245,255,0.9), rgba(0,245,255,0.2))",
-  pink: "linear-gradient(90deg, rgba(255,0,110,0.85), rgba(255,0,110,0.2))",
-  purple: "linear-gradient(90deg, rgba(139,0,255,0.85), rgba(139,0,255,0.25))",
-  yellow: "linear-gradient(90deg, rgba(255,234,0,0.85), rgba(255,234,0,0.25))",
-  green: "linear-gradient(90deg, rgba(57,255,20,0.85), rgba(57,255,20,0.25))",
-}
 
 export function categoryMeta(name: string): CategoryDef {
   return CATEGORIES.find((c) => c.name === name) ?? CATEGORIES[CATEGORIES.length - 1]

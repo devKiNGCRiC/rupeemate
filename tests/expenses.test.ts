@@ -3,6 +3,8 @@ import {
   applyExpenseUpdate,
   budgetStatus,
   budgetUsage,
+  CATEGORIES,
+  categoryMeta,
   dailyAllowance,
   categoryTotals,
   csvCell,
@@ -294,5 +296,25 @@ describe("budget status", () => {
     expect(left?.perDay).toBeCloseTo(12000 / 27)
     expect(dailyAllowance(100, 0)).toBeNull()
     expect(dailyAllowance(1500, 1000)).toBeNull()
+  })
+})
+
+describe("categories", () => {
+  it("gives each category its own colour key", () => {
+    expect(categoryMeta("Food").colorKey).toBe("food")
+    const keys = CATEGORIES.map((c) => c.colorKey)
+    expect(new Set(keys).size).toBe(CATEGORIES.length)
+  })
+
+  it("treats an unknown category from an old backup as Other", () => {
+    const meta = categoryMeta("Travel")
+    expect(meta.name).toBe("Other")
+    expect(meta.colorKey).toBe("other")
+  })
+
+  it("keeps emoji out of the CSV export", () => {
+    const csv = expensesToCsv(CATEGORIES.map((c, i) => make({ id: `e${i}`, category: c.name })))
+    expect(csv).not.toMatch(/\p{Extended_Pictographic}/u)
+    expect(Object.keys(CATEGORIES[0])).not.toContain("icon")
   })
 })

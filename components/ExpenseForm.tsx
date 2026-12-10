@@ -7,6 +7,7 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import {
   Plus, Pencil, AlertCircle, IndianRupee, CreditCard, Wallet as WalletIcon,
@@ -347,9 +348,7 @@ export default function ExpenseForm({ onSubmit, mode: modeProp, onModeChange, ed
                   }
                 `}
               >
-                <span aria-hidden="true" className="text-xl">
-                  {cat.icon}
-                </span>
+                <CategoryIcon category={cat.name} />
                 <span className="w-full text-center leading-tight">{cat.name}</span>
               </button>
             ))}

@@ -6,6 +6,7 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useState } from "react"
 import { Save, Trash2 } from "lucide-react"
 import { useAppData } from "@/components/AppDataProvider"
@@ -170,7 +171,7 @@ function BudgetContent() {
                   {limitedCategories.map((cat) => (
                     <BudgetLine
                       key={cat.name}
-                      label={`${cat.icon} ${cat.name}`}
+                      label={cat.name}
                       spent={spentByCategory.get(cat.name) ?? 0}
                       limit={budget.categories[cat.name]}
                     />
@@ -218,7 +219,7 @@ function BudgetContent() {
                 {CATEGORIES.map((cat) => (
                   <div key={cat.name}>
                     <label htmlFor={`budget-${cat.name}`} className="block mb-1 font-rajdhani text-sm text-cyan-100/75">
-                      {cat.icon} {cat.name}
+                      <span className="inline-flex items-center gap-2"><CategoryIcon category={cat.name} size="sm" />{cat.name}</span>
                     </label>
                     <input
                       id={`budget-${cat.name}`}

@@ -5,12 +5,12 @@
 
 "use client"
 
+import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import EmptyState from "@/components/EmptyState"
 import BarList from "@/components/ui/BarList"
 import {
-  categoryMeta,
   categoryTotals,
   formatDisplayDate,
   formatINR,
@@ -108,7 +108,7 @@ function AnalyticsContent() {
             label="Spend by category"
             items={categories.map((c) => ({
               key: c.name,
-              label: `${categoryMeta(c.name).icon} ${c.name}`,
+              label: <span className="inline-flex items-center gap-2"><CategoryIcon category={c.name} size="sm" />{c.name}</span>,
               valueText: formatINR(c.amount),
               shareText: `${Math.round(c.percent)}%`,
               percent: c.percent,
