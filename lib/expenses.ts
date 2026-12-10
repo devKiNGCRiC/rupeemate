@@ -258,6 +258,12 @@ export function budgetUsage(spent: number, limit: number): number | null {
 }
 
 /** Share of a budget at which it is shown as "close to the limit". */
+/** A 0..1 share as a whole percent for progress bars, clamped to 0..100 (NaN → 0). */
+export function meterPercent(value: number): number {
+  if (Number.isNaN(value)) return 0
+  return Math.min(100, Math.max(0, Math.round(value * 100)))
+}
+
 export const BUDGET_WARN_AT = 0.85
 
 export type BudgetStatus = "none" | "unused" | "ok" | "near" | "over"

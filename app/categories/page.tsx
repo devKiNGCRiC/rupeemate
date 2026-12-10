@@ -9,6 +9,8 @@ import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import EmptyState from "@/components/EmptyState"
+import { TagIcon, PlusIcon } from "@phosphor-icons/react/ssr"
+import { ButtonLink } from "@/components/ui/Button"
 import {
   CATEGORIES,
   categoryMeta,
@@ -34,9 +36,10 @@ export default function CategoriesPage() {
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your categories…</p>
       ) : expenses.length === 0 ? (
         <EmptyState
-          emoji="🏷️"
+          icon={TagIcon}
           title="No categories yet"
-          message="Add expenses and each category will show how much you spent and on what."
+          action={<ButtonLink href="/expenses#add-expense"><PlusIcon size={20} aria-hidden="true" />Add an expense</ButtonLink>}
+          text="Add expenses and each category will show how much you spent and on what."
         />
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

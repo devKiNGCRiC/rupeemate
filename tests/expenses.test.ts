@@ -13,6 +13,7 @@ import {
   formatINR,
   isValidDateKey,
   matchesDateFilter,
+  meterPercent,
   monthlyTotals,
   parseBudget,
   parseExpense,
@@ -316,5 +317,14 @@ describe("categories", () => {
     const csv = expensesToCsv(CATEGORIES.map((c, i) => make({ id: `e${i}`, category: c.name })))
     expect(csv).not.toMatch(/\p{Extended_Pictographic}/u)
     expect(Object.keys(CATEGORIES[0])).not.toContain("icon")
+  })
+})
+
+describe("meterPercent", () => {
+  it("turns a 0..1 share into a whole percent clamped to 0..100", () => {
+    expect(meterPercent(0.5)).toBe(50)
+    expect(meterPercent(1.4)).toBe(100)
+    expect(meterPercent(-1)).toBe(0)
+    expect(meterPercent(NaN)).toBe(0)
   })
 })

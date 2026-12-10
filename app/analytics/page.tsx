@@ -9,6 +9,8 @@ import CategoryIcon from "@/components/ui/CategoryIcon"
 import { useAppData } from "@/components/AppDataProvider"
 import PageShell from "@/components/PageShell"
 import EmptyState from "@/components/EmptyState"
+import { ChartLineUpIcon, PlusIcon } from "@phosphor-icons/react/ssr"
+import { ButtonLink } from "@/components/ui/Button"
 import BarList from "@/components/ui/BarList"
 import {
   categoryTotals,
@@ -29,9 +31,10 @@ export default function AnalyticsPage() {
         <p className="text-center font-rajdhani text-cyan-100/70 py-12" role="status">Loading your analytics…</p>
       ) : expenses.length === 0 ? (
         <EmptyState
-          emoji="📈"
+          icon={ChartLineUpIcon}
           title="Nothing to analyse yet"
-          message="Add a few expenses and this page will show your monthly trend, category split and biggest purchases."
+          action={<ButtonLink href="/expenses#add-expense"><PlusIcon size={20} aria-hidden="true" />Add an expense</ButtonLink>}
+          text="Add a few expenses and this page will show your monthly trend, category split and biggest purchases."
         />
       ) : (
         <AnalyticsContent />
