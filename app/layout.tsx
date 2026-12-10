@@ -1,28 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Orbitron, Rajdhani, Bungee } from "next/font/google";
+import { Anek_Latin, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
-import AppLayout from "@/components/AppLayout";
 import { AppDataProvider } from "@/components/AppDataProvider";
+import AppLayout from "@/components/AppLayout";
 
-// 🎮 CYBERPUNK FONT: Futuristic tech headings
-const orbitron = Orbitron({
-  variable: "--font-orbitron",
+// Anek Latin (Ek Type, Mumbai): variable width, condensed for headings.
+const anek = Anek_Latin({
+  variable: "--font-anek",
   subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+  axes: ["wdth"],
 });
 
-// 🌆 SYNTHWAVE FONT: Sleek body text
-const rajdhani = Rajdhani({
-  variable: "--font-rajdhani",
+// IBM Plex Sans: tabular figures for every amount.
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-// 🕹️ RETRO ARCADE FONT: Bold accents
-const bungee = Bungee({
-  variable: "--font-bungee",
-  subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600"],
 });
 
 const description =
@@ -47,8 +40,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a0a1f",
-  colorScheme: "dark",
+  themeColor: "#FAF6EF",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -59,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en-IN">
       <body
-        className={`${orbitron.variable} ${rajdhani.variable} ${bungee.variable} antialiased`}
+        className={`${anek.variable} ${plex.variable} antialiased`}
       >
         <AppDataProvider>
           <AppLayout>{children}</AppLayout>
